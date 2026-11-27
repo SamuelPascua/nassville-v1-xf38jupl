@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Propuesta B · Drops — nassville</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .story { color: var(--ink-soft); font-size: 1.05rem; max-width: 46ch; }
+  .shoplink { display: inline-flex; align-items: center; gap: 8px; font-size: .85rem; font-weight: 700; border-bottom: 1px solid currentColor; padding-bottom: 2px; opacity: .8; }
+  figure { position: relative; overflow: hidden; }
+  figure img { width: 100%; height: 100%; object-fit: cover; }
+  .vid { display: grid; place-items: center; background: #0006; position: absolute; inset: 0; }
+  .vid b { width: 72px; height: 72px; border-radius: 50%; background: var(--pearl); display: grid; place-items: center; color: var(--navy-900); font-size: 1.6rem; }
+  .vid small { position: absolute; left: 12px; bottom: 12px; }
+
+  /* ---------- B1 · Capítulos: índice fijo + capítulo editorial ---------- */
+  .b1 main { display: grid; grid-template-columns: 240px 1fr; }
+  .b1 .index { position: sticky; top: 64px; align-self: start; height: calc(100vh - 64px); padding: 40px 24px; border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 4px; }
+  .b1 .index h2 { font: 900 2.4rem/.86 var(--f-display); text-transform: uppercase; margin-bottom: 20px; }
+  .b1 .index a { display: grid; grid-template-columns: 28px 1fr; padding: 8px 0; font-weight: 600; color: var(--ink-faint); font-size: .9rem; }
+  .b1 .index a span { font-variant-numeric: tabular-nums; font-size: .75rem; padding-top: 2px; }
+  .b1 .index a.on { color: var(--pearl); }
+  .b1 .index a.on span { color: var(--sent-strong, #7d9dff); }
+  .b1 .chapter { padding: 56px clamp(24px, 4vw, 64px) 96px; }
+  .b1 .kick { display: flex; gap: 16px; font: 700 .78rem/1 var(--f-body); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-faint); margin-bottom: 18px; }
+  .b1 .kick b { color: #7d9dff; }
+  .b1 h1 { font: 900 clamp(4rem, 11vw, 10rem)/.8 var(--f-display); text-transform: uppercase; }
+  .b1 h1 .serif { display: block; font-size: .38em; text-transform: none; font-weight: 400; color: var(--ink-soft); margin-top: 12px; }
+  .b1 .intro { display: grid; grid-template-columns: 1.2fr 1fr; gap: 48px; margin: 40px 0 56px; align-items: end; }
+  .b1 .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 24px; font-size: .9rem; }
+  .b1 .facts dt { color: var(--ink-faint); font-size: .75rem; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; }
+  .b1 .collage { display: grid; grid-template-columns: repeat(12, 1fr); grid-auto-rows: 80px; gap: 12px; }
+  .b1 .collage figure { border-radius: 6px; }
+  .b1 .c1 { grid-column: 1 / 8; grid-row: span 8; }
+  .b1 .c2 { grid-column: 8 / 13; grid-row: span 5; }
+  .b1 .c3 { grid-column: 8 / 13; grid-row: span 3; }
+  .b1 .c4 { grid-column: 1 / 13; grid-row: span 7; }
+  .b1 .c5 { grid-column: 1 / 5; grid-row: span 6; }
+  .b1 .c6 { grid-column: 5 / 9; grid-row: span 6; }
+  .b1 .c7 { grid-column: 9 / 13; grid-row: span 6; }
+  .b1 .quote { grid-column: 2 / 12; grid-row: span 2; display: grid; place-items: center; font: 400 italic clamp(1.6rem, 3vw, 2.6rem)/1.1 var(--f-serif); text-align: left; color: var(--pearl); }
+  .b1 .next { margin-top: 72px; display: flex; justify-content: space-between; align-items: end; border-top: 1px solid var(--line); padding-top: 24px; }
+  .b1 .next b { font: 900 3rem/.86 var(--f-display); text-transform: uppercase; }
+  @media (max-width: 720px) {
+    .b1 main { grid-template-columns: 1fr; }
+    .b1 .index { position: sticky; top: 64px; z-index: 5; height: auto; flex-direction: row; overflow-x: auto; padding: 10px 16px; gap: 8px; background: var(--navy-900); border-right: 0; border-bottom: 1px solid var(--line); }
+    .b1 .index h2 { display: none; }
+    .b1 .index a { display: block; white-space: nowrap; padding: 8px 12px; border-radius: 999px; border: 1px solid var(--line-strong); }
+    .b1 .index a span { display: none; }
+    .b1 .index a.on { background: var(--pearl); color: var(--navy-900); }
+    .b1 .chapter { padding: 32px 16px 64px; }
+    .b1 .intro { grid-template-columns: 1fr; gap: 24px; margin: 24px 0 32px; }
+    .b1 .collage { grid-auto-rows: 56px; gap: 8px; }
+    .b1 .c1 { grid-column: 1 / 13; grid-row: span 8; }
+    .b1 .c2, .b1 .c3 { grid-column: span 6; grid-row: span 4; }
+    .b1 .c4 { grid-row: span 4; }
+    .b1 .c5, .b1 .c6 { grid-column: span 6; grid-row: span 5; }
+    .b1 .c7 { grid-column: 1 / 13; grid-row: span 7; }
+    .b1 .quote { grid-column: 1 / 13; grid-row: span 3; }
+  }
+
+  /* ---------- B2 · Rollo de película: papel, tinta marino, hoja de contactos ---------- */
+  .b2 { background: #ebe9e2; color: var(--navy-900); }
+  .b2 .bar { background: rgba(235,233,226,.9); color: var(--navy-900); border-color: rgba(15,18,51,.12); }
+  .b2 .bar nav a { color: var(--navy-500); }
+  .b2 .bar nav a.on { background: var(--navy-900); color: #ebe9e2; }
+  .b2 .bar__bag, .b2 .bar__menu { background: var(--navy-900); color: #ebe9e2; }
+  .b2 .roll { padding: 48px var(--gutter) 24px; display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: end; }
+  .b2 .roll h1 { font: 900 clamp(4rem, 13vw, 12rem)/.78 var(--f-display); text-transform: uppercase; letter-spacing: -.02em; }
+  .b2 .roll .meta { font: 600 .8rem/1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace; text-transform: uppercase; text-align: right; }
+  .b2 .strip { background: #111; padding: 26px 0; position: relative; overflow-x: auto; display: flex; gap: 10px; padding-left: var(--gutter); scrollbar-width: none; }
+  .b2 .strip::before, .b2 .strip::after { content: ""; position: absolute; left: 0; right: 0; height: 10px; background: repeating-linear-gradient(90deg, transparent 0 10px, #ebe9e2 10px 22px, transparent 22px 34px); opacity: .85; }
+  .b2 .strip::before { top: 8px; } .b2 .strip::after { bottom: 8px; }
+  .b2 .strip figure { flex: 0 0 auto; height: 420px; }
+  .b2 .strip figure img { width: auto; height: 100%; }
+  .b2 .strip figcaption { position: absolute; left: 6px; bottom: 6px; font: 700 .7rem/1 ui-monospace, Menlo, Consolas, monospace; color: #ffb000; }
+  .b2 .notes { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 40px; padding: 48px var(--gutter) 96px; }
+  .b2 .notes h3 { font: 900 1.6rem/.9 var(--f-display); text-transform: uppercase; margin-bottom: 10px; }
+  .b2 .notes p { color: var(--navy-500); }
+  .b2 .story { color: var(--navy-600); }
+  .b2 .grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; padding: 0 var(--gutter) 64px; }
+  .b2 .grid figure { aspect-ratio: 4/5; background: #ddd; }
+  .b2 .grid figure:nth-child(3n+1) { filter: grayscale(1) contrast(1.1); }
+  .b2 .archive { padding: 0 var(--gutter) 96px; }
+  .b2 .archive li { list-style: none; display: grid; grid-template-columns: 80px 1fr auto; padding: 18px 0; border-top: 1px solid rgba(15,18,51,.18); font: 900 2rem/.9 var(--f-display); text-transform: uppercase; }
+  .b2 .archive li span { font: 600 .78rem/2.4 ui-monospace, Menlo, Consolas, monospace; }
+  .b2 .archive ul { padding: 0; }
+  @media (max-width: 720px) {
+    .b2 .roll { grid-template-columns: 1fr; }
+    .b2 .roll .meta { text-align: left; }
+    .b2 .strip figure { height: 300px; }
+    .b2 .notes { grid-template-columns: 1fr; gap: 24px; padding-top: 32px; }
+    .b2 .grid { grid-template-columns: repeat(3, 1fr); gap: 4px; }
+    .b2 .archive li { font-size: 1.5rem; grid-template-columns: 56px 1fr auto; }
+  }
+
+  /* ---------- B3 · El hilo continúa: continuidad con la primera propuesta (chat) ---------- */
+  .b3 .wrap { display: grid; grid-template-columns: 1fr 520px; gap: 64px; padding: 56px var(--gutter) 96px; max-width: 1320px; margin: 0 auto; }
+  .b3 .side { position: sticky; top: 96px; align-self: start; min-width: 0; }
+  .b3 .thread { min-width: 0; }
+  .b3 .side h1 { font: 900 clamp(4rem, 8vw, 7.5rem)/.8 var(--f-display); text-transform: uppercase; margin: 16px 0 24px; }
+  .b3 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
+  .b3 .chips a { padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line-strong); font-size: .85rem; font-weight: 600; color: var(--ink-soft); }
+  .b3 .chips a.on { background: var(--sent); border-color: var(--sent); color: #fff; }
+  .b3 .thread { background: #0b0d27; border-radius: 28px; padding: 20px 16px 28px; display: flex; flex-direction: column; gap: 6px; border: 1px solid var(--line); }
+  .b3 .day { align-self: center; font-size: .75rem; color: var(--ink-faint); padding: 4px 10px; border-radius: 999px; background: #1f2558; margin: 8px 0; }
+  .b3 .msg { align-self: flex-start; max-width: 88%; background: #1f2558; border-radius: 20px 20px 20px 6px; padding: 10px 14px; }
+  .b3 .msg.brand { background: var(--pearl); color: var(--navy-900); }
+  .b3 .msg.album { padding: 4px; display: grid; grid-template-columns: 1fr 1fr; gap: 3px; width: 88%; }
+  .b3 .msg.album img { aspect-ratio: 3/4; object-fit: cover; border-radius: 16px; width: 100%; }
+  .b3 .msg.album img:first-child { grid-column: 1 / -1; aspect-ratio: 4/3; }
+  .b3 .msg.video { padding: 4px; width: 70%; }
+  .b3 .msg.video figure { aspect-ratio: 9/16; border-radius: 16px; }
+  .b3 .who { font-size: .72rem; font-weight: 700; color: #f0a3c4; display: block; margin-bottom: 2px; }
+  .b3 .react { align-self: flex-start; margin: -2px 0 6px 10px; font-size: .78rem; padding: 2px 8px; border-radius: 999px; background: #1f2558; border: 2px solid #0b0d27; }
+  @media (max-width: 720px) {
+    .b3 .wrap { grid-template-columns: 1fr; padding: 32px 12px 64px; gap: 24px; }
+    .b3 .side { position: static; padding: 0 4px; }
+    .b3 .chips { flex-wrap: nowrap; overflow-x: auto; }
+    .b3 .chips a { white-space: nowrap; }
+  }
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="bar__logo" href="#top" aria-label="nassville, ir arriba"><i></i>nassville®</a>
+  <nav><a href="#">Shop</a><a class="on" href="#">Drops</a><a href="#">About Us</a></nav>
+  <span class="bar__bag">0</span>
+  <button class="bar__menu" aria-label="Menú"></button>
+</header>
+<main id="app"></main>
+<span class="tagline" id="tag"></span>
+<script>
+  var BE = function (n) { return "img/be-" + n + ".jpg"; };
+  var IMG = "../assets/img/";
+  var STORY = '<em class="todo">[Historia del drop — qué representa Brazil &amp; England, su inspiración y su significado. Texto pendiente del cliente.]</em>';
+  var DROPS = ["Brazil & England", "Works On Zip", "Losing Interest", "Mascu", "CD La Almozara", "Egipto", "Toppings", "50003", "Actuamos primero"];
+  var v = new URLSearchParams(location.search).get("v") || "1";
+  document.body.className = "b" + v;
+  var html = "";
+  if (v === "1") {
+    html = '<nav class="index"><h2>Drops</h2>' + DROPS.map(function (d, i) { return '<a class="' + (i ? "" : "on") + '" href="#"><span>' + String(DROPS.length - i).padStart(2, "0") + "</span>" + d + "</a>"; }).join("") + "</nav>" +
+      '<article class="chapter"><div class="kick"><b>Drop ' + DROPS.length + '</b><span>Nassville Sport</span><span class="todo">[fecha]</span></div>' +
+      '<h1>Brazil &amp;<br>England<span class="serif">Polo shirt, dos colores, una colección.</span></h1>' +
+      '<div class="intro"><p class="story">' + STORY + '</p><dl class="facts"><div><dt>Colores</dt><dd>Brazil · England</dd></div><div><dt>Tallas</dt><dd>S · M · L · XL</dd></div><div><dt>Precio</dt><dd>45 €</dd></div><div><dt>En la tienda</dt><dd><a class="shoplink" href="#">Ver la polo →</a></dd></div></dl></div>' +
+      '<div class="collage">' +
+        '<figure class="c1"><img src="' + BE("03") + '" alt=""></figure>' +
+        '<figure class="c2"><img src="' + BE("09") + '" alt=""></figure>' +
+        '<figure class="c3"><img src="' + BE("07") + '" alt=""></figure>' +
+        '<p class="quote">«<span class="todo">frase del drop</span>»</p>' +
+        '<figure class="c4"><img src="' + BE("13") + '" alt=""><div class="vid"><b>▶</b><small class="todo">vídeo de campaña pendiente</small></div></figure>' +
+        '<figure class="c5"><img src="' + BE("01") + '" alt=""></figure>' +
+        '<figure class="c6"><img src="' + BE("10") + '" alt=""></figure>' +
+        '<figure class="c7"><img src="' + BE("02") + '" alt=""></figure>' +
+      '</div><div class="next"><span class="serif" style="font-size:1.2rem">Capítulo anterior</span><b>Works On Zip →</b></div></article>';
+  } else if (v === "2") {
+    var frames = ["03", "04", "05", "09", "08", "11", "02", "01", "10", "12"];
+    html = '<section class="roll"><h1>Brazil &amp;<br>England</h1><p class="meta">Drop ' + DROPS.length + ' · Nassville Sport<br>13 fotos · <span class="todo">[fecha]</span><br><a class="shoplink" href="#">Ver la polo en la tienda →</a></p></section>' +
+      '<div class="strip">' + frames.map(function (f, i) { return '<figure><img src="' + BE(f) + '" alt=""><figcaption>' + String(i + 1).padStart(2, "0") + "A</figcaption></figure>"; }).join("") + "</div>" +
+      '<section class="notes"><div><h3>La idea</h3><p class="story">' + STORY + '</p></div><div><h3>Brazil</h3><p>Verde y amarillo. <span class="todo">[nota del cliente]</span></p></div><div><h3>England</h3><p>Marino y blanco. <span class="todo">[nota del cliente]</span></p></div></section>' +
+      '<div class="grid">' + ["06", "07", "13", "01", "12", "05"].map(function (f) { return '<figure><img src="' + BE(f) + '" alt=""></figure>'; }).join("") + "</div>" +
+      '<section class="archive"><ul>' + DROPS.slice(1).map(function (d, i) { return "<li><span>" + String(DROPS.length - 1 - i).padStart(2, "0") + "</span>" + d + '<span class="todo">[fecha]</span></li>'; }).join("") + "</ul></section>";
+  } else {
+    html = '<div class="wrap"><aside class="side"><span class="serif" style="font-size:1.3rem;color:var(--ink-soft)">El hilo · drop ' + DROPS.length + '</span><h1>Brazil &amp;<br>England</h1><p class="story">' + STORY + '</p>' +
+      '<div class="chips">' + DROPS.map(function (d, i) { return '<a class="' + (i ? "" : "on") + '" href="#">' + d + "</a>"; }).join("") + "</div></aside>" +
+      '<div class="thread"><span class="day"><span class="todo">[fecha del drop]</span></span>' +
+      '<div class="msg brand">Nuevo drop. Nassville Sport: <b>Brazil &amp; England</b>.</div>' +
+      '<div class="msg album"><img src="' + BE("06") + '" alt=""><img src="' + BE("03") + '" alt=""><img src="' + BE("09") + '" alt=""></div>' +
+      '<span class="react">🟨 🟩</span>' +
+      '<div class="msg video"><figure><img src="' + BE("11") + '" alt=""><div class="vid"><b>▶</b><small class="todo">vídeo pendiente</small></div></figure></div>' +
+      '<div class="msg album"><img src="' + BE("12") + '" alt=""><img src="' + BE("08") + '" alt=""><img src="' + BE("01") + '" alt=""></div>' +
+      '<div class="msg brand"><span class="todo">[mensaje del cliente sobre la colección]</span> <a class="shoplink" href="#">Ver en la tienda →</a></div>' +
+      "</div></div>";
+  }
+  document.getElementById("app").innerHTML = html;
+  document.getElementById("tag").textContent = "Propuesta B" + v + " · Drops";
+</script>
+</body>
+</html>

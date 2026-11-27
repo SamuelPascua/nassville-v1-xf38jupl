@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Propuesta A · Ficha de producto — nassville</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .pdp { display: grid; grid-template-columns: 2fr 1fr; min-height: calc(100vh - 64px); }
+  .gal img { width: 100%; height: 100%; object-fit: cover; background: #ddd; }
+  .panel { position: sticky; top: 64px; align-self: start; height: calc(100vh - 64px); overflow: auto; padding: clamp(28px, 3vw, 48px); display: flex; flex-direction: column; gap: 22px; }
+  .panel__crumb { font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; opacity: .6; font-weight: 700; }
+  .panel__name { font: 900 clamp(2.6rem, 4vw, 4rem)/.84 var(--f-display); text-transform: uppercase; }
+  .panel__type { font-family: var(--f-serif); font-style: italic; font-size: 1.3rem; opacity: .75; }
+  .panel__price { font: 800 2rem/1 var(--f-display); }
+  .panel__state { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: .85rem; }
+  .panel__state i { width: 8px; height: 8px; border-radius: 50%; background: #2fbf71; }
+  .panel__state.is-out i { background: #e5484d; }
+  .panel__label { display: flex; justify-content: space-between; font-size: .85rem; font-weight: 700; margin-bottom: 10px; }
+  .panel__label a { font-weight: 500; text-decoration: underline; opacity: .7; }
+  .cta { height: 56px; border-radius: 999px; display: grid; place-items: center; font-weight: 800; font-size: 1rem; border: 0; width: 100%; }
+  .cta--ghost { background: transparent !important; color: inherit !important; border: 1.5px solid currentColor; }
+  .info { border-top: 1px solid rgba(127,127,127,.25); font-size: .88rem; }
+  .info div { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid rgba(127,127,127,.25); }
+  .info dt { font-weight: 700; }
+  .info dd { text-align: right; opacity: .75; }
+  .note { font-size: .82rem; opacity: .7; }
+
+  /* F1 · Mosaico + panel blanco */
+  .f1 .gal { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: #fff; }
+  .f1 .gal img { aspect-ratio: 4/5; }
+  .f1 .gal img:first-child { grid-column: 1 / -1; aspect-ratio: 5/4; }
+  .f1 .panel { background: #fff; color: var(--navy-900); }
+  .f1 .size.is-on { background: var(--navy-900); color: #fff; }
+  .f1 .cta { background: var(--navy-900); color: #fff; }
+
+  /* F2 · Foto grande + tira de miniaturas, panel perla */
+  .f2 .pdp { background: var(--navy-950); }
+  .f2 .gal { display: grid; grid-template-columns: 88px 1fr; gap: 16px; padding: 24px; height: calc(100vh - 64px); position: sticky; top: 64px; }
+  .f2 .thumbs { display: flex; flex-direction: column; gap: 10px; }
+  .f2 .thumbs img { aspect-ratio: 4/5; border-radius: 8px; opacity: .55; }
+  .f2 .thumbs img.on { opacity: 1; outline: 2px solid var(--pearl); outline-offset: 2px; }
+  .f2 .main { border-radius: 16px; overflow: hidden; position: relative; }
+  .f2 .main span { position: absolute; right: 16px; bottom: 16px; padding: 6px 12px; border-radius: 999px; background: rgba(10,12,36,.7); font-size: .8rem; font-weight: 700; }
+  .f2 .panel { background: var(--pearl); color: var(--navy-900); border-radius: 22px 0 0 0; }
+  .f2 .size.is-on { background: var(--navy-900); color: var(--pearl); }
+  .f2 .cta { background: var(--sent); color: #fff; }
+
+  /* F3 · Galería vertical a sangre, panel del color de la prenda */
+  .f3 .gal { display: flex; flex-direction: column; gap: 0; }
+  .f3 .gal img { height: calc(100vh - 64px); }
+  .f3 .panel { background: var(--tint, #1b2a6b); color: #fff; }
+  .f3 .size { border-color: rgba(255,255,255,.55); }
+  .f3 .size.is-on { background: #fff; color: var(--tint, #1b2a6b); }
+  .f3 .cta { background: #fff; color: var(--tint, #1b2a6b); }
+  .f3 .dots { position: absolute; left: 24px; top: 88px; display: flex; flex-direction: column; gap: 6px; }
+
+  /* móvil: fotos arriba, panel debajo, compra fija abajo */
+  .buybar { display: none; }
+  @media (max-width: 720px) {
+    .pdp { grid-template-columns: 1fr; }
+    .gal { display: flex !important; flex-direction: row !important; overflow-x: auto; scroll-snap-type: x mandatory; padding: 0 !important; height: auto !important; position: relative !important; top: 0 !important; gap: 0 !important; }
+    .gal img { flex: 0 0 100%; scroll-snap-align: start; aspect-ratio: 4/5 !important; height: auto !important; grid-column: auto !important; }
+    .f2 .thumbs { display: none; }
+    .f2 .main { flex: 0 0 100%; border-radius: 0; }
+    .f3 .gal img { aspect-ratio: 3/4 !important; }
+    .panel { position: relative; top: 0; height: auto; padding: 22px 18px 120px; gap: 18px; }
+    .f2 .panel, .f3 .panel { border-radius: 22px 22px 0 0; margin-top: -22px; }
+    .panel__name { font-size: 2.6rem; }
+    .mcount { display: block !important; }
+    .buybar { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; gap: 12px; align-items: center; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: rgba(255,255,255,.94); color: var(--navy-900); backdrop-filter: blur(12px); border-top: 1px solid rgba(0,0,0,.08); }
+    .buybar b { font: 800 1.4rem/1 var(--f-display); }
+    .buybar .cta { flex: 1; height: 50px; }
+    .f3 .buybar { background: var(--tint); color: #fff; }
+  }
+  .mcount { display: none; position: absolute; right: 12px; top: 76px; z-index: 5; padding: 5px 10px; border-radius: 999px; background: rgba(10,12,36,.72); color: #fff; font-size: .78rem; font-weight: 700; }
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="bar__logo" href="#top" aria-label="nassville, ir arriba"><i></i>nassville®</a>
+  <nav><a class="on" href="#">Shop</a><a href="#">Drops</a><a href="#">About Us</a></nav>
+  <span class="bar__bag">0</span>
+  <button class="bar__menu" aria-label="Menú"></button>
+</header>
+<span class="mcount">1 / 5</span>
+<main id="app"></main>
+<span class="tagline" id="tag"></span>
+<script>
+  var IMG = "../assets/img/";
+  var PRODUCTS = {
+    // orden pedido: suelo / detalle → estudio. Nada de calle.
+    li: { name: "Losing Interest", type: "Crewneck", price: 35, tint: "#1d2b6e", sizes: { S: 0, M: 0, L: 0, XL: 0 },
+          imgs: ["DQ6awDBiDKX-4", "DQ6ai3OCIwG-2", "DQ6ai3OCIwG-4", "DQ6ai3OCIwG-5", "DQ6ai3OCIwG-3"] },
+    top: { name: "Toppings Sprite", type: "Boxy tee", price: 27, tint: "#1f6b43", sizes: { S: 0, M: 19, L: 6, XL: 0 }, pick: "L",
+          imgs: ["DLfqI2MoGwb-2", "DLfqI2MoGwb-3", "DNJDF6FIfKv", "DNJDF6FIfKv-2"] }
+  };
+  var q = new URLSearchParams(location.search);
+  var v = q.get("v") || "1";
+  var p = PRODUCTS[q.get("p") || "li"];
+  var isOut = Object.keys(p.sizes).every(function (k) { return !p.sizes[k]; });
+  document.body.className = "f" + v;
+  document.body.style.setProperty("--tint", p.tint);
+  var imgs = p.imgs.map(function (s) { return IMG + s + ".webp"; });
+
+  var gal;
+  if (v === "2") gal = '<div class="gal"><div class="thumbs">' + imgs.map(function (s, i) { return '<img class="' + (i ? "" : "on") + '" src="' + s + '" alt="">'; }).join("") + '</div><div class="main"><img src="' + imgs[0] + '" alt=""><span>1 / ' + imgs.length + "</span></div>" + imgs.slice(1).map(function (s) { return '<img class="mob-only" src="' + s + '" alt="">'; }).join("") + "</div>";
+  else gal = '<div class="gal">' + imgs.map(function (s) { return '<img src="' + s + '" alt="">'; }).join("") + "</div>";
+
+  var sizes = Object.keys(p.sizes).map(function (k) {
+    var n = p.sizes[k];
+    return '<span class="size' + (n ? "" : " is-out") + (p.pick === k ? " is-on" : "") + '" aria-label="' + k + (n ? "" : ", agotada") + '">' + k + (n && n <= 6 ? "<small>" + (n <= 3 ? "últimas" : "quedan " + n) + "</small>" : "") + "</span>";
+  }).join("");
+
+  var state = isOut ? '<span class="panel__state is-out"><i></i>Agotado en todas las tallas</span>' : '<span class="panel__state"><i></i>Disponible · M y L</span>';
+  var cta = isOut ? '<button class="cta cta--ghost">Avísame si vuelve</button>' : '<button class="cta">Añadir a la bolsa · ' + p.pick + "</button>";
+  var panel = '<aside class="panel"><span class="panel__crumb">Shop / ' + p.type + '</span>' +
+    '<div><h1 class="panel__name">' + p.name + '</h1><p class="panel__type">' + p.type + '</p></div>' +
+    '<div style="display:flex;justify-content:space-between;align-items:center"><span class="panel__price tnum">' + p.price + ' €</span>' + state + "</div>" +
+    '<div><div class="panel__label"><span>Talla</span><a href="#">Guía de tallas</a></div><div class="sizes">' + sizes + "</div></div>" +
+    cta +
+    '<dl class="info">' +
+      "<div><dt>Envío</dt><dd>España 3,10 € (Correos) · UE 6,10 € (SEUR)<br>Resto del mundo 10,20 € (SEUR) · gratis desde 65 €</dd></div>" +
+      "<div><dt>Pago</dt><dd>Visa / Mastercard · Apple Pay · Bizum · PayPal</dd></div>" +
+      '<div><dt>Devoluciones</dt><dd><em class="todo">condiciones pendientes de confirmar</em></dd></div>' +
+    "</dl></aside>";
+  var buybar = '<div class="buybar"><b class="tnum">' + p.price + " €</b>" + (isOut ? '<button class="cta cta--ghost">Avísame si vuelve</button>' : '<button class="cta" style="background:var(--navy-900);color:#fff">Añadir · ' + p.pick + "</button>") + "</div>";
+  document.getElementById("app").innerHTML = '<div class="pdp">' + gal + panel + "</div>" + buybar;
+  document.querySelector(".mcount").textContent = "1 / " + imgs.length;
+  document.getElementById("tag").textContent = "Propuesta A · Ficha F" + v;
+</script>
+<style>@media (min-width: 721px) { .mob-only { display: none; } }</style>
+</body>
+</html>

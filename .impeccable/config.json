@@ -50,6 +50,24 @@
         ],
         "createdAt": "2026-10-08T19:04:40.921Z",
         "reason": "agent: the only match is .typing i from the shared stylesheet (chat typing indicator used on index.html); carrito.html renders no .typing element"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "propuestas/presentacion.html"
+        ],
+        "createdAt": "2026-11-27T16:50:52.777Z",
+        "reason": "Claude: false positive, detector reads the background as #ffffff, but body is var(--bg) #0f1233 (text #e4e4e8 on it is about 15:1)"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "shoulders display",
+        "files": [
+          "propuestas/presentacion.html"
+        ],
+        "createdAt": "2026-11-27T16:50:53.324Z",
+        "reason": "Claude: Big Shoulders Display is the DESIGN.md display face; the name match failed"
       }
     ]
   }

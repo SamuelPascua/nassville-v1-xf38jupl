@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Propuesta A · Catálogo — nassville</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .shop { padding: clamp(40px, 6vw, 80px) var(--gutter) 96px; max-width: 1440px; margin: 0 auto; }
+  .shop__head { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 32px; }
+  .shop__head h2 { font-size: clamp(3rem, 7vw, 5.5rem); }
+  .shop__head p { color: var(--ink-soft); max-width: 34ch; }
+  .card { position: relative; display: flex; flex-direction: column; gap: 12px; }
+  .card__media { position: relative; aspect-ratio: 4/5; overflow: hidden; border-radius: 14px; background: var(--navy-800); }
+  .card__media img { width: 100%; height: 100%; object-fit: cover; }
+  .card__row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .card__name { font: 900 1.6rem/.9 var(--f-display); text-transform: uppercase; }
+  .card__type { color: var(--ink-faint); font-size: .85rem; }
+  .card__price { font: 800 1.35rem/1 var(--f-display); }
+  .card__sizes { display: flex; gap: 6px; font-size: .78rem; font-weight: 700; color: var(--ink-soft); }
+  .card__sizes s { opacity: .45; }
+  .pill { position: absolute; top: 12px; left: 12px; padding: 5px 10px; border-radius: 999px; font: 700 .72rem/1 var(--f-body); letter-spacing: .04em; text-transform: uppercase; }
+  .pill--new { background: var(--sent); color: #fff; }
+  .pill--out { background: var(--pearl); color: var(--navy-900); }
+  .pill--low { background: var(--navy-900); color: var(--pearl); border: 1px solid var(--line-strong); }
+
+  /* ---------- A1 · Escaparate: novedad a lo ancho + rejilla de 3 iguales ---------- */
+  .v1 .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px 24px; }
+  .v1 .lead { grid-column: 1 / -1; display: grid; grid-template-columns: 2fr 1fr; gap: 0; border-radius: 18px; overflow: hidden; background: var(--pearl); color: var(--navy-900); }
+  .v1 .lead__media { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; height: 560px; }
+  .v1 .lead__media img { width: 100%; height: 100%; object-fit: cover; }
+  .v1 .lead__body { padding: 40px; display: flex; flex-direction: column; gap: 16px; justify-content: flex-end; }
+  .v1 .lead__kick { font: 700 .75rem/1 var(--f-body); letter-spacing: .12em; text-transform: uppercase; color: var(--sent); }
+  .v1 .lead__name { font: 900 clamp(3rem, 5vw, 4.6rem)/.84 var(--f-display); text-transform: uppercase; }
+  .v1 .lead__cw { display: flex; gap: 8px; }
+  .v1 .lead__cw span { padding: 8px 14px; border-radius: 999px; border: 1.5px solid var(--navy-900); font-weight: 700; font-size: .85rem; }
+  .v1 .lead__cw span:first-child { background: var(--navy-900); color: var(--pearl); }
+  .v1 .lead .btn { height: 52px; border-radius: 999px; background: var(--navy-900); color: var(--pearl); display: grid; place-items: center; font-weight: 700; }
+  @media (max-width: 720px) {
+    .v1 .grid { grid-template-columns: 1fr 1fr; gap: 24px 12px; }
+    .v1 .lead { grid-template-columns: 1fr; }
+    .v1 .lead__media { height: auto; grid-template-columns: 1fr; }
+    .v1 .lead__media img + img { display: none; }
+    .v1 .lead__media img { aspect-ratio: 4/5; }
+    .v1 .lead__body { padding: 22px; }
+    .v1 .card__name { font-size: 1.2rem; }
+    .v1 .card__price { font-size: 1.05rem; }
+  }
+
+  /* ---------- A2 · Rejilla editorial: novedad = bloque 2×2 dentro de la rejilla de 4 ---------- */
+  .v2 .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; background: var(--line); border: 2px solid var(--line); border-radius: 18px; overflow: hidden; }
+  .v2 .card { background: var(--navy-900); padding: 14px 14px 18px; }
+  .v2 .card__media { border-radius: 8px; }
+  .v2 .lead { grid-column: span 2; grid-row: span 2; background: var(--navy-850); }
+  .v2 .lead .card__media { aspect-ratio: auto; flex: 1; }
+  .v2 .lead .card__name { font-size: 3rem; }
+  .v2 .lead .card__price { font-size: 2rem; }
+  .v2 .out-strip { position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 12px; background: rgba(10,12,36,.82); backdrop-filter: blur(6px); font-weight: 700; font-size: .8rem; display: flex; justify-content: space-between; }
+  .v2 .out-strip em { font-style: normal; color: var(--ink-soft); font-weight: 500; }
+  @media (max-width: 720px) {
+    .v2 .grid { grid-template-columns: 1fr 1fr; }
+    .v2 .lead { grid-column: span 2; grid-row: auto; }
+    .v2 .lead .card__media { aspect-ratio: 4/5; }
+    .v2 .lead .card__name { font-size: 2.2rem; }
+    .v2 .card__name { font-size: 1.15rem; }
+    .v2 .card__price { font-size: 1rem; }
+    .v2 .out-strip em { display: none; }
+  }
+
+  /* ---------- A3 · Banda del drop: la novedad como portada a sangre, luego rejilla ---------- */
+  .v3 .shop { padding-top: 0; }
+  .v3 .band { position: relative; margin: 0 calc(var(--gutter) * -1) 56px; height: min(78vh, 720px); display: grid; grid-template-columns: 1fr 1fr; }
+  .v3 .band img { width: 100%; height: 100%; object-fit: cover; }
+  .v3 .band__copy { position: absolute; left: var(--gutter); right: var(--gutter); bottom: 40px; display: flex; justify-content: space-between; align-items: end; gap: 24px; }
+  .v3 .band__copy h3 { font: 900 clamp(3.4rem, 9vw, 8rem)/.82 var(--f-display); text-transform: uppercase; text-shadow: 0 2px 30px rgba(0,0,0,.4); }
+  .v3 .band__copy .serif { font-size: 1.5rem; display: block; margin-bottom: 10px; }
+  .v3 .band__cta { display: flex; gap: 10px; }
+  .v3 .band__cta a { height: 50px; padding: 0 22px; border-radius: 999px; display: grid; place-items: center; font-weight: 700; background: var(--pearl); color: var(--navy-900); white-space: nowrap; }
+  .v3 .band__cta a + a { background: rgba(10,12,36,.55); color: var(--pearl); backdrop-filter: blur(8px); }
+  .v3 .band::after { content: ""; position: absolute; inset: 40% 0 0; background: linear-gradient(transparent, rgba(10,12,36,.8)); pointer-events: none; }
+  .v3 .band__copy { z-index: 1; }
+  .v3 .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px 24px; }
+  .v3 .card__media { border-radius: 4px; }
+  .v3 .card.is-out .card__price { text-decoration: line-through; text-decoration-thickness: 2px; opacity: .6; }
+  @media (max-width: 720px) {
+    .v3 .band { grid-template-columns: 1fr; height: 82svh; }
+    .v3 .band img + img { display: none; }
+    .v3 .band__copy { flex-direction: column; align-items: start; bottom: 24px; }
+    .v3 .band__cta { width: 100%; }
+    .v3 .band__cta a { flex: 1; }
+    .v3 .grid { grid-template-columns: 1fr 1fr; gap: 28px 12px; }
+    .v3 .card__name { font-size: 1.15rem; }
+    .v3 .card__price { font-size: 1rem; }
+    .shop__head p { display: none; }
+  }
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="bar__logo" href="#top" aria-label="nassville, ir arriba"><i></i>nassville®</a>
+  <nav><a class="on" href="#">Shop</a><a href="#">Drops</a><a href="#">About Us</a></nav>
+  <span class="bar__bag">0</span>
+  <button class="bar__menu" aria-label="Menú"></button>
+</header>
+<main id="app"></main>
+<span class="tagline" id="tag"></span>
+
+<script>
+  var IMG = "../assets/img/";
+  // Datos de la presentación de Figma (diapositiva «Tienda»). Las tallas sin dato
+  // explícito se marcan como pendientes en el informe; aquí se muestran como en Figma.
+  var P = [
+    { name: "Brazil & England", type: "Polo shirt · Nassville Sport", price: 45, isNew: true,
+      img: "img/be-06.jpg", img2: "img/be-07.jpg", ph: true, sizes: { S: 1, M: 1, L: 1, XL: 1 } },
+    { name: "Toppings Sprite", type: "Boxy tee", price: 27, img: IMG + "DLfqI2MoGwb-2.webp", sizes: { S: 0, M: 19, L: 6, XL: 0 } },
+    { name: "Works On Zip", type: "Zip hoodie", price: 55, img: IMG + "DZF4fGhCOD9-3.webp", sizes: { S: 0, M: 0, L: 0, XL: 4 } },
+    { name: "Losing Interest", type: "Crewneck", price: 35, img: IMG + "DQ6awDBiDKX-4.webp", sizes: { S: 0, M: 0, L: 0, XL: 0 } },
+    { name: "50003", type: "Boxy tee", price: 27, img: IMG + "DGqSayZImc2.webp", sizes: { S: 0, M: 0, L: 0, XL: 0 } },
+    { name: "CD La Almozara", type: "Equipación · Nassville Sport", price: 25, img: IMG + "DRCKPUsiIOW-4.webp", sizes: { S: 0, M: 0, L: 0, XL: 0 } }
+  ];
+  var out = function (p) { return Object.keys(p.sizes).every(function (k) { return !p.sizes[k]; }); };
+  var sizesRow = function (p) { return '<span class="card__sizes">' + Object.keys(p.sizes).map(function (k) { return p.sizes[k] ? "<span>" + k + "</span>" : "<s>" + k + "</s>"; }).join("") + "</span>"; };
+  var pill = function (p) { return p.isNew ? '<span class="pill pill--new">Novedad</span>' : out(p) ? '<span class="pill pill--out">Agotado</span>' : (Object.keys(p.sizes).filter(function (k) { return p.sizes[k]; }).length === 1 ? '<span class="pill pill--low">Última talla</span>' : ""); };
+  function card(p, extra) {
+    return '<article class="card' + (out(p) ? " is-out" : "") + '"><div class="card__media' + (p.ph ? " ph" : "") + '"><img src="' + p.img + '" alt="">' + pill(p) + (extra || "") + '</div>' +
+      '<div class="card__row"><div><h3 class="card__name">' + p.name + '</h3><p class="card__type">' + p.type + '</p></div><span class="card__price tnum">' + p.price + ' €</span></div>' + sizesRow(p) + "</article>";
+  }
+  var v = (new URLSearchParams(location.search).get("v") || "1");
+  document.body.className = "v" + v;
+  var head = '<div class="shop__head"><h2 class="display">Shop</h2><p>Toda la colección. La novedad primero; lo agotado se queda a la vista.</p></div>';
+  var html = "";
+  if (v === "1") {
+    var n = P[0];
+    html = '<section class="shop">' + head + '<div class="grid">' +
+      '<article class="lead"><div class="lead__media ph"><img src="' + n.img + '" alt=""><img src="' + n.img2 + '" alt=""></div>' +
+      '<div class="lead__body"><span class="lead__kick">Último lanzamiento</span><h3 class="lead__name">Brazil &amp;<br>England</h3><p>Polo shirt · Nassville Sport</p>' +
+      '<div class="lead__cw"><span>Brazil</span><span>England</span></div><p class="card__price tnum" style="font-size:2rem">45 €</p><a class="btn" href="#">Ver la polo</a></div></article>' +
+      P.slice(1).map(function (p) { return card(p); }).join("") + "</div></section>";
+  } else if (v === "2") {
+    html = '<section class="shop">' + head + '<div class="grid">' +
+      P.map(function (p, i) { var c = card(p, out(p) ? '<span class="out-strip">Agotado <em>Avísame si vuelve →</em></span>' : ""); return i === 0 ? c.replace('class="card', 'class="card lead') : c; }).join("") + "</div></section>";
+  } else {
+    html = '<section class="shop"><div class="band"><img src="img/be-06.jpg" alt=""><img src="img/be-12.jpg" alt="">' +
+      '<div class="band__copy"><div><span class="serif">Último lanzamiento · Nassville Sport</span><h3>Brazil &amp;<br>England</h3></div>' +
+      '<div class="band__cta"><a href="#">Brazil · 45 €</a><a href="#">England · 45 €</a></div></div></div>' +
+      head + '<div class="grid">' + P.slice(1).map(function (p) { return card(p); }).join("") + "</div></section>";
+  }
+  document.getElementById("app").innerHTML = html;
+  document.getElementById("tag").textContent = "Propuesta A" + v + " · Catálogo";
+</script>
+</body>
+</html>

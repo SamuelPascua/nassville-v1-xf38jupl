@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Propuesta C · Aviso del último lanzamiento — nassville</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  body { overflow: hidden; }
+  .hero { position: relative; height: calc(100svh - 64px); background: #000 url("../assets/video/hero.jpg") center/cover; }
+  .hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(10,12,36,.15), rgba(10,12,36,.55)); }
+  .hero__word { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); width: min(70vw, 720px); height: 140px; background: url("../assets/logo/word.svg") center/contain no-repeat; filter: invert(1) brightness(1.4); z-index: 1; opacity: .95; }
+  .timer { position: absolute; z-index: 3; left: 50%; bottom: 20px; transform: translateX(-50%); font: 700 .75rem/1 var(--f-body); padding: 6px 12px; border-radius: 999px; background: rgba(0,0,0,.55); color: #fff; letter-spacing: .04em; }
+  .thumb { width: 52px; height: 52px; border-radius: 10px; object-fit: cover; flex: none; }
+
+  /* C1 · Notificación tipo push, arriba */
+  .n1 { position: fixed; z-index: 30; top: 80px; left: 50%; transform: translateX(-50%); width: min(440px, calc(100vw - 20px)); display: flex; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 20px; background: rgba(243,243,246,.78); color: var(--navy-900); backdrop-filter: blur(22px) saturate(1.6); box-shadow: 0 18px 50px rgba(0,0,0,.35); }
+  .n1 .ava { width: 38px; height: 38px; border-radius: 10px; background: var(--navy-900) url("../favicon.svg") center/24px no-repeat; flex: none; filter: invert(0); }
+  .n1 .txt { flex: 1; min-width: 0; font-size: .88rem; line-height: 1.3; }
+  .n1 .txt b { display: flex; justify-content: space-between; font-size: .8rem; }
+  .n1 .txt b small { font-weight: 500; opacity: .6; }
+  .n1 .txt span { display: block; }
+
+  /* C2 · Burbuja de chat desde el logo, abajo a la izquierda (continuidad) */
+  .n2 { position: fixed; z-index: 30; left: 24px; bottom: 64px; display: flex; gap: 10px; align-items: flex-end; max-width: 380px; }
+  .n2 .ava { width: 40px; height: 40px; border-radius: 50%; background: var(--pearl) url("../favicon.svg") center/26px no-repeat; flex: none; box-shadow: 0 0 0 3px rgba(10,12,36,.6); }
+  .n2 .bub { background: var(--pearl); color: var(--navy-900); border-radius: 22px 22px 22px 6px; padding: 12px 14px 12px 12px; box-shadow: 0 16px 40px rgba(0,0,0,.35); display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center; }
+  .n2 .bub p { font-size: .95rem; line-height: 1.3; }
+  .n2 .bub small { display: block; font-size: .72rem; opacity: .55; margin-top: 4px; }
+  .n2 .bub a { grid-column: 1 / -1; height: 40px; border-radius: 999px; background: var(--navy-900); color: var(--pearl); display: grid; place-items: center; font-weight: 700; font-size: .88rem; }
+  .n2 .x { position: absolute; top: -10px; right: -10px; width: 26px; height: 26px; border-radius: 50%; background: var(--navy-700); color: #fff; display: grid; place-items: center; font-size: .8rem; }
+  .n2 .typing { position: absolute; left: 50px; top: -26px; font-size: .72rem; color: #fff; opacity: .8; }
+
+  /* C3 · Ficha mínima abajo a la derecha, con barra de tiempo */
+  .n3 { position: fixed; z-index: 30; right: 24px; bottom: 64px; width: 340px; border-radius: 18px; overflow: hidden; background: var(--navy-900); border: 1px solid var(--line-strong); box-shadow: 0 20px 50px rgba(0,0,0,.45); }
+  .n3 .row { display: flex; gap: 14px; padding: 14px; align-items: center; }
+  .n3 .thumb { width: 72px; height: 88px; }
+  .n3 .k { font: 700 .68rem/1 var(--f-body); letter-spacing: .12em; text-transform: uppercase; color: #7d9dff; }
+  .n3 h4 { font: 900 1.7rem/.86 var(--f-display); text-transform: uppercase; margin: 6px 0 4px; }
+  .n3 p { font-size: .82rem; color: var(--ink-soft); }
+  .n3 a { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; background: var(--pearl); color: var(--navy-900); font-weight: 800; font-size: .9rem; }
+  .n3 .bar-t { height: 3px; background: rgba(255,255,255,.1); }
+  .n3 .bar-t i { display: block; height: 100%; width: 62%; background: #7d9dff; }
+  .n3 .x { position: absolute; top: 10px; right: 12px; opacity: .6; font-size: .9rem; }
+
+  @media (max-width: 720px) {
+    .n1 { top: 72px; }
+    .n2 { left: 12px; right: 12px; bottom: 56px; max-width: none; }
+    .n3 { left: 12px; right: 12px; bottom: 56px; width: auto; }
+    .hero__word { width: 84vw; }
+  }
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="bar__logo" href="#top" aria-label="nassville, ir arriba"><i></i>nassville®</a>
+  <nav><a href="#">Shop</a><a href="#">Drops</a><a href="#">About Us</a></nav>
+  <span class="bar__bag">0</span>
+  <button class="bar__menu" aria-label="Menú"></button>
+</header>
+<section class="hero"><div class="hero__word"></div><span class="timer">Aparece a los 4 s · se va solo a los 10 s</span></section>
+<div id="n"></div>
+<span class="tagline" id="tag"></span>
+<script>
+  var v = new URLSearchParams(location.search).get("v") || "1";
+  var T = '<img class="thumb ph-mini" src="img/be-06.jpg" alt="">';
+  var html = {
+    "1": '<a class="n1" href="#" role="status"><span class="ava"></span><span class="txt"><b>nassville <small>ahora</small></b><span>Ya disponible: <strong>Brazil &amp; England Polo</strong>. Toca para verla.</span></span>' + T + "</a>",
+    "2": '<div class="n2" role="status"><span class="ava"></span><span class="typing">nassville</span><div class="bub" style="position:relative">' + T + '<p>Ya está en la tienda: <b>Brazil &amp; England</b> · 45 €<small>Último lanzamiento · Nassville Sport</small></p><a href="#">Ver la novedad</a><span class="x" aria-label="Cerrar">✕</span></div></div>',
+    "3": '<div class="n3" role="status"><span class="x" aria-label="Cerrar">✕</span><div class="row"><img class="thumb" src="img/be-07.jpg" alt=""><div><span class="k">Último lanzamiento</span><h4>Brazil &amp; England</h4><p>Polo shirt · 45 €</p></div></div><a href="#">Ver en la tienda <span>→</span></a><div class="bar-t"><i></i></div></div>'
+  }[v];
+  document.getElementById("n").innerHTML = html;
+  document.getElementById("tag").textContent = "Propuesta C" + v + " · Aviso";
+</script>
+</body>
+</html>

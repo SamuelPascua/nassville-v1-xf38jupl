@@ -1,0 +1,134 @@
+<meta charset="utf-8">
+<title>Nassville · Propuestas</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: propuestas de diseño para que el cliente elija
+   IDEA un lookbook de la propia marca: cada alternativa es una lámina con su captura
+   PICTURE las capturas reales de escritorio y móvil, grandes, una al lado de la otra
+   COLOUR marino de la marca #0f1233, perla #e4e4e8, azul de envío #3a63e0, amarillo solo para "pendiente"
+   TYPE Big Shoulders Display + fuente del sistema (DESIGN.md)
+   LAYOUT portada con las tres áreas; cada área: pestañas de variante, captura PC grande + móvil al lado; en móvil se apilan */
+:root{color-scheme:dark;--bg:#0f1233;--bg2:#131740;--card:#181d4a;--ink:#e4e4e8;--soft:#b7bbdb;--faint:#8d93c2;--line:rgba(228,228,232,.14);--blue:#3a63e0;--blue2:#7d9dff;--todo:#ffe14d}
+*{box-sizing:border-box;min-width:0;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:"Big Shoulders Display","Arial Narrow",sans-serif;font-weight:900;text-transform:uppercase;line-height:.86;letter-spacing:-.01em}
+h1{font-size:clamp(3rem,8vw,6.5rem)}
+h2{font-size:clamp(2.4rem,5vw,4rem)}
+h3{font-size:1.9rem}
+.serif{font-family:"Instrument Serif",serif;font-style:italic}
+.lede{font-size:1.1rem;color:var(--soft);max-width:62ch;margin-top:18px}
+.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:end}
+.hero img{border-radius:14px;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top}
+.keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:28px}
+.keys a{display:block;padding:16px;border-radius:14px;background:var(--card);color:var(--ink);text-decoration:none;border:1px solid var(--line)}
+.keys a b{display:block;font:900 1.5rem/.9 "Big Shoulders Display",sans-serif;text-transform:uppercase;margin-bottom:6px}
+.keys a span{font-size:.88rem;color:var(--soft)}
+.legend{display:flex;flex-wrap:wrap;gap:16px;margin-top:22px;font-size:.88rem;color:var(--soft)}
+.legend i{display:inline-block;padding:1px 6px;border-radius:4px;background:var(--todo);color:#111;font-style:normal;font-weight:600;margin-right:6px}
+.area{border-top:1px solid var(--line)}
+.area:nth-of-type(even){background:var(--bg2)}
+.area__head{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:end;margin-bottom:24px}
+.area__head p{color:var(--soft)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.tabs button{font:600 .95rem -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs button .rec{font-size:.72rem;margin-left:8px;padding:2px 7px;border-radius:999px;background:var(--blue);color:#fff}
+.view{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:20px;align-items:start}
+.shot{border-radius:12px;overflow:auto;max-height:720px;border:1px solid var(--line);background:#000}
+.shot img{display:block;width:100%}
+.phone{border-radius:28px;border:6px solid #222642;overflow:auto;max-height:560px;background:#000}
+.phone img{display:block;width:100%}
+.side{display:flex;flex-direction:column;gap:14px}
+.note{background:var(--card);border-radius:14px;padding:16px;border:1px solid var(--line);font-size:.92rem}
+.note h3{font-size:1.5rem;margin-bottom:8px}
+.note ul{padding-left:18px;color:var(--soft)}
+.note li+li{margin-top:4px}
+.note .pro{color:#9be3b8}.note .con{color:#ffb4b4}
+.extra{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.verdict{margin-top:24px;padding:18px 20px;border-left:4px solid var(--blue);background:rgba(58,99,224,.12);border-radius:0 12px 12px 0}
+.verdict b{color:var(--blue2)}
+footer{color:var(--faint);font-size:.85rem}
+.decided{margin-top:28px;padding:18px 20px;border-radius:14px;border:1px solid var(--line);background:rgba(228,228,232,.04)}
+.decided h3{font-size:1.5rem;margin-bottom:10px}
+.decided ul{padding-left:18px;color:var(--soft);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 28px}
+.decided b{color:var(--ink)}
+@media(max-width:700px){.decided ul{grid-template-columns:1fr}}
+@media(max-width:900px){.hero,.area__head{grid-template-columns:1fr}.view{grid-template-columns:1fr}.phone{max-width:300px}}
+@media(max-width:600px){.keys{grid-template-columns:1fr}.shot{max-height:460px}}
+</style>
+
+<header class="band"><div class="wrap hero">
+  <div>
+    <p class="serif" style="font-size:1.4rem;color:var(--soft)">nassville · fase 1</p>
+    <h1>Propuestas para elegir</h1>
+    <p class="lede">Tres áreas, tres alternativas cada una, en escritorio y en móvil. Todas parten de la web actual (marino, perla, Big Shoulders) y usan los datos reales de la presentación: precios, tallas y lo agotado.</p>
+    <div class="legend"><span><i>amarillo</i>dato o foto que falta del cliente</span><span>Las fotos de Brazil &amp; England en la tienda son provisionales: las de estudio están en camino.</span></div>
+  </div>
+  <img src="capturas/A1-catalogo-pc.jpg" alt="Catálogo con la novedad Brazil & England en primera posición">
+</div>
+<div class="wrap keys">
+  <a href="#tienda"><b>A · Shop</b><span>Catálogo, novedad, agotados y ficha de producto</span></a>
+  <a href="#drops"><b>B · Drops</b><span>La historia de cada colección, con Brazil &amp; England de ejemplo</span></a>
+  <a href="#aviso"><b>C · Aviso</b><span>La notificación del último lanzamiento a los 4 s</span></a>
+</div>
+<div class="wrap decided"><h3>Ya decidido</h3><ul>
+<li><b>Menú:</b> Shop · Drops · About Us. El logo hace de Home y lleva arriba del todo.</li>
+<li><b>Dominio:</b> nassville.store (Hostinger).</li>
+<li><b>About Us:</b> marca, drops y redes en una sola sección, con el texto alineado a la izquierda.</li>
+<li><b>Envíos:</b> España, Unión Europea y resto del mundo, como en la presentación.</li>
+<li><b>Ficha:</b> página propia por producto. Sin cuenta de usuario ni búsqueda; la ayuda va en el pie y en la ficha.</li>
+</ul></div>
+</header>
+
+<main id="areas"></main>
+
+<footer class="band"><div class="wrap">Mockups en HTML dentro de <code>propuestas/</code>. No tocan la web funcional.</div></footer>
+
+<script>
+{
+const A=[
+ {id:"tienda",title:"A · Shop: catálogo",intro:"La novedad va primero y destaca. Todo lo demás, disponible o agotado, en la misma rejilla y al mismo tamaño. Sin filtros.",
+  vars:[
+   {k:"A1",name:"Escaparate",pc:"A1-catalogo-pc",mob:"A1-catalogo-movil",rec:true,pro:["La novedad ocupa una fila entera con fondo perla: se ve al instante","El resto en rejilla de 3 idéntica: lo agotado no pierde tamaño","Muy fácil de mantener: cambiar la novedad es cambiar un producto"],con:["Necesita dos fotos buenas de la novedad para la fila ancha"]},
+   {k:"A2",name:"Rejilla editorial",pc:"A2-catalogo-pc",mob:"A2-catalogo-movil",pro:["La novedad es un bloque de 2×2 dentro de la propia rejilla","Lo agotado lleva una franja con «Avísame si vuelve»","Se ve mucha colección de un vistazo"],con:["Con 6 productos queda un hueco en la última fila","La franja tapa parte de la foto de lo agotado"]},
+   {k:"A3",name:"Banda del drop",pc:"A3-catalogo-pc",mob:"A3-catalogo-movil",pro:["Máximo impacto: la novedad a sangre, como una portada","Un botón por color (Brazil / England)"],con:["Usa foto de campaña dentro de la tienda: mezcla tienda y drops","Retrasa el catálogo una pantalla entera"]}
+  ],verdict:"<b>Recomiendo A1.</b> Da jerarquía a la novedad sin restar a las demás prendas y cumple al pie de la letra que lo agotado tenga el mismo tamaño y estructura."},
+ {id:"ficha",title:"A · Shop: ficha",intro:"Dos tercios de fotos, un tercio de panel de compra con fondo que contrasta. Tallas siempre a la vista; las agotadas, tachadas. Sin el texto «Crewneck · Navy · 55 €». Fotos: suelo y detalle primero, estudio después, nada de calle. Será una página propia por producto (enlace compartible).",
+  vars:[
+   {k:"F1",name:"Mosaico + panel blanco",pc:"A-F1-ficha-agotado-pc",mob:"A-F1-ficha-agotado-movil",mob2:"A-F1-ficha-agotado-movil-panel",rec:true,pro:["El panel blanco que pidió el cliente para Losing Interest","Todas las fotos a la vista al bajar; el panel se queda fijo","Agotado: misma estructura, tallas tachadas y «Avísame si vuelve»"],con:["Hacen falta al menos 3–4 fotos de producto por prenda para llenar el mosaico"]},
+   {k:"F2",name:"Foto grande + miniaturas",pc:"A-F2-ficha-pc",mob:"A-F2-ficha-movil",mob2:"A-F2-ficha-movil-panel",pro:["El esquema más reconocible de tienda online","Funciona aunque haya pocas fotos"],con:["Las fotos quedan detrás de un clic","Más genérico: se parece a cualquier tienda"]},
+   {k:"F3",name:"Galería a sangre + panel de color",pc:"A-F3-ficha-pc",mob:"A-F3-ficha-movil",mob2:"A-F3-ficha-movil-panel",pro:["Cada prenda tiene su color de panel: mucha personalidad","Fotos a pantalla completa, una tras otra"],con:["Hay que decidir y validar un color por producto","Más scroll para ver todas las fotos"]}
+  ],verdict:"<b>Recomiendo F1.</b> Es la que responde a la petición literal (panel blanco, tallas visibles) y en móvil pone las fotos arriba, el panel debajo y una barra de compra fija."},
+ {id:"drops",title:"B · Drops",intro:"Vive dentro de About Us (Marca → Drops → Redes) y tiene su propio botón en el menú. Sirve para contar cada colección, no para vender. El producto aparece como un enlace discreto a la tienda. Ejemplo: Brazil & England con las 13 fotos de calle.",
+  vars:[
+   {k:"B1",name:"Capítulos",pc:"B1-drops-pc",mob:"B1-drops-movil",rec:true,pro:["Cada drop es un capítulo: título enorme, historia, collage y vídeo","Índice de todos los drops siempre a mano","Mantiene el marino de la marca"],con:["Necesita un texto de historia por drop (lo tiene que dar el cliente)"]},
+   {k:"B2",name:"Rollo de película",pc:"B2-drops-pc",mob:"B2-drops-movil",pro:["Personalidad propia: papel, tinta marino y tira de negativos","Lo más distinto de la tienda: imposible confundirlas"],con:["Fondo claro: rompe con el marino del resto de la web","Más trabajo de maquetación por drop"]},
+   {k:"B3",name:"El hilo continúa",pc:"B3-drops-pc",mob:"B3-drops-movil",pro:["Conserva el chat de la primera propuesta, que gustó","El drop se cuenta como mensajes: fotos, vídeo, texto"],con:["El formato chat limita el tamaño de las fotos","Menos espacio para la historia larga"]}
+  ],verdict:"<b>Recomiendo B1.</b> Es la que mejor cuenta la historia y deja navegar entre drops. Si el cliente quiere conservar el chat, B3 es la continuidad directa."},
+ {id:"aviso",title:"C · Aviso del último lanzamiento",intro:"Aparece a los 4 segundos, una vez por visita, se cierra solo y lleva directo a la novedad en la tienda. Sustituye al aviso actual y al bloque «Lo que queda»: un solo elemento con esa función.",
+  vars:[
+   {k:"C1",name:"Notificación arriba",pc:"C1-aviso-pc",mob:"C1-aviso-movil",pro:["Se entiende al instante: parece una notificación del móvil"],con:["Arriba compite con el menú y el logo","Imitar una notificación del sistema puede parecer un truco"]},
+   {k:"C2",name:"Burbuja de chat",pc:"C2-aviso-pc",mob:"C2-aviso-movil",pro:["Sigue la voz de chat de la marca","Botón grande y claro"],con:["Algo más alta: en móvil tapa más vídeo"]},
+   {k:"C3",name:"Tarjeta con producto",pc:"C3-aviso-pc",mob:"C3-aviso-movil",rec:true,pro:["Foto, nombre y precio: se sabe qué es antes de pulsar","En una esquina: no tapa el vídeo ni el logo","La barra muestra cuánto falta para que se vaya"],con:["Menos «chat» que la C2"]}
+  ],verdict:"<b>Recomiendo C3.</b> Es la más clara y la menos invasiva. Se puede escribir con la voz de la C2 («Ya está en la tienda…»)."}
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const view=(a,v)=>`<div class="view"><div class="shot"><img src="capturas/${v.pc}.jpg" alt="${esc(v.k+" "+v.name)} en escritorio" loading="lazy"></div>
+ <div class="side"><div class="phone"><img src="capturas/${v.mob}.jpg" alt="${esc(v.k)} en móvil" loading="lazy"></div>
+ <div class="note"><h3>${esc(v.k)} · ${esc(v.name)}</h3><ul>${v.pro.map(p=>`<li class="pro">${esc(p)}</li>`).join("")}${v.con.map(p=>`<li class="con">${esc(p)}</li>`).join("")}</ul></div>
+ ${v.mob2?`<div class="phone"><img src="capturas/${v.mob2}.jpg" alt="${esc(v.k)} en móvil, panel de compra" loading="lazy"></div>`:""}</div></div>`;
+const root=document.getElementById("areas");
+root.innerHTML=A.map(a=>`<section class="band area" id="${a.id}"><div class="wrap">
+ <div class="area__head"><h2>${esc(a.title)}</h2><p>${esc(a.intro)}</p></div>
+ <div class="tabs" role="tablist">${a.vars.map((v,i)=>`<button role="tab" aria-selected="${i?"false":"true"}" data-a="${a.id}" data-i="${i}">${esc(v.k)} · ${esc(v.name)}${v.rec?'<span class="rec">recomendada</span>':""}</button>`).join("")}</div>
+ <div class="pane" id="pane-${a.id}">${view(a,a.vars[0])}</div>
+ <p class="verdict">${a.verdict}</p></div></section>`).join("");
+root.addEventListener("click",e=>{const b=e.target.closest("button[data-a]");if(!b)return;const a=A.find(x=>x.id===b.dataset.a);
+ b.parentNode.querySelectorAll("button").forEach(x=>x.setAttribute("aria-selected",x===b?"true":"false"));
+ document.getElementById("pane-"+a.id).innerHTML=view(a,a.vars[+b.dataset.i]);});
+}
+</script>
