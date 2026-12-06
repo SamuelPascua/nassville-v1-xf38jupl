@@ -153,7 +153,7 @@ window.NASS = {
       colorways: [
         {
           name: "Navy",
-          images: ["DRCKPUsiIOW-2.jpg", "DRCKPUsiIOW-3.jpg", "DRCKPUsiIOW-4.jpg"],
+          images: ["DRCKPUsiIOW-3.jpg", "DRCKPUsiIOW-2.jpg", "DRCKPUsiIOW-4.jpg"],
           video: { src: "DQ6aekxiN1R" },
           tint: "#1e5bd6",
           stock: { S: 0, M: 0, L: 0, XL: 0 }

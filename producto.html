@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Prenda — nassville®</title>
+  <meta name="description" content="Ficha de la prenda en la tienda oficial de nassville: fotos, tallas, envío y devoluciones.">
+  <meta name="theme-color" content="#151a40">
+  <link rel="icon" href="favicon.ico" sizes="48x48">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <link rel="preload" href="assets/fonts/big-shoulders-display-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/styles.css?v=60">
+</head>
+<body class="pdp-page">
+  <a class="skip" href="#ficha">Saltar a la prenda</a>
+
+  <header class="chatbar is-solid" data-chatbar>
+    <a class="chatbar__who" href="./" aria-label="nassville, inicio">
+      <span class="avatar" data-logo="emblem" aria-hidden="true"></span>
+      <span class="chatbar__name">
+        <strong>nassville<sup>®</sup></strong>
+        <small><span class="dot" aria-hidden="true"></span> en línea</small>
+      </span>
+    </a>
+    <nav class="chatbar__nav" aria-label="Secciones">
+      <a href="./#shop" class="is-current" aria-current="page">Shop</a>
+      <a href="./#drops">Drops</a>
+      <a href="./#about">About Us</a>
+    </nav>
+    <button class="sound" type="button" data-sound-toggle aria-pressed="true" aria-label="Sonido activado. Pulsa para silenciar">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="sound__cone" d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z"/><path class="sound__wave" d="M15.5 9.2a4 4 0 0 1 0 5.6"/><path class="sound__wave sound__wave--far" d="M18 6.8a7.5 7.5 0 0 1 0 10.4"/><path class="sound__mute" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
+    </button>
+    <a class="bag" href="carrito.html" data-bag-button aria-label="Bolsa, 0 prendas">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+      <span class="bag__count" data-bag-count>0</span>
+    </a>
+    <button class="menu" type="button" data-menu-button aria-expanded="false" aria-controls="menu" aria-label="Abrir menú">
+      <span></span><span></span>
+    </button>
+  </header>
+
+  <div class="sheet" id="menu" data-menu hidden>
+    <nav aria-label="Menú">
+      <a href="./#shop">Shop</a>
+      <a href="./#drops">Drops</a>
+      <a href="./#about">About Us</a>
+    </nav>
+  </div>
+
+  <!-- F1: dos tercios de fotos en mosaico + un tercio de panel blanco fijo -->
+  <main class="pdp" id="ficha" data-pdp>
+    <div class="pdp__media">
+      <div class="pdp__gal" data-pdp-gallery aria-label="Fotos de la prenda"></div>
+      <span class="pdp__count" data-pdp-count aria-hidden="true"></span>
+    </div>
+    <aside class="pdp__panel" data-pdp-panel aria-label="Comprar"></aside>
+  </main>
+
+  <!-- móvil: la compra siempre a mano -->
+  <div class="pdp__buybar" data-pdp-buybar>
+    <b data-pdp-buy-price></b>
+    <button class="btn" type="button" data-pdp-buy>Elige tu talla</button>
+  </div>
+
+  <footer class="footer footer--slim">
+    <div class="footer__meta">
+      <p>© 2026 nassville® · Zaragoza · <a href="mailto:nassville.corporacion@gmail.com">nassville.corporacion@gmail.com</a></p>
+      <nav class="footer__legal" aria-label="Ayuda e información legal">
+        <a href="ayuda.html#envios">Envíos</a>
+        <a href="ayuda.html#devoluciones">Devoluciones y cambios</a>
+        <a href="ayuda.html#tallas">Guía de tallas</a>
+        <a href="terminos.html">Términos y condiciones</a>
+        <a href="privacidad.html">Privacidad</a>
+        <a href="cookies.html">Cookies</a>
+      </nav>
+    </div>
+  </footer>
+
+  <!-- Guía de tallas -->
+  <dialog class="guide" data-guide aria-labelledby="guide-title">
+    <div class="guide__head">
+      <h2 id="guide-title">Guía de tallas</h2>
+      <button class="guide__close" type="button" data-guide-close aria-label="Cerrar guía de tallas">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div data-size-guide></div>
+  </dialog>
+
+  <!-- Zoom de fotos: las cartas de la v1, sin compra (la compra está en el panel) -->
+  <dialog class="pview pview--zoom" data-pview aria-labelledby="pview-name">
+    <div class="pview__bg" aria-hidden="true">
+      <video class="pview__video" data-pview-video muted playsinline preload="none"></video>
+      <div class="pview__tint"></div>
+      <div class="pview__shade"></div>
+    </div>
+
+    <header class="pview__head">
+      <div class="pview__title">
+        <h2 id="pview-name" class="pview__name" data-pview-name>Producto</h2>
+        <p class="pview__meta" data-pview-meta></p>
+      </div>
+      <span class="pview__stamp" data-pview-stamp hidden>Agotado</span>
+      <a class="bag pview__bag" href="carrito.html" data-bag-button aria-label="Bolsa, 0 prendas">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+        <span class="bag__count" data-bag-count>0</span>
+      </a>
+      <button class="pview__close" type="button" data-pview-close aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </header>
+
+    <div class="pview__stage" data-pview-stage>
+      <div class="pview__deck" data-pview-deck></div>
+    </div>
+
+    <footer class="pview__foot">
+      <button class="pview__arrow" type="button" data-pview-prev aria-label="Foto anterior">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <span class="pview__count" data-pview-count aria-live="polite">1 / 1</span>
+      <button class="pview__arrow" type="button" data-pview-next aria-label="Foto siguiente">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+      <button class="btn btn--primary pview__cta" type="button" data-pview-cta aria-expanded="false" aria-controls="pview-sheet">Elegir talla</button>
+      <div class="pview__sheet" id="pview-sheet" data-pview-sheet data-open="false" aria-hidden="true" inert>
+        <div class="pview__sheet-head">
+          <strong>Elige tu talla</strong>
+          <span data-pview-sheet-meta></span>
+        </div>
+        <fieldset class="sizes pview__sizes" data-pview-sizes></fieldset>
+        <p class="sizes__legend" data-pview-legend><i class="size__low size__low--inline" aria-hidden="true"></i> quedan pocas</p>
+        <button class="btn btn--primary pview__add" type="button" data-pview-add>Elige una talla</button>
+      </div>
+      <!-- agotado: el aviso se pide aquí mismo, sin salir de las cartas -->
+      <form class="pview__notify" id="pview-notify" data-pview-notify data-open="false" aria-hidden="true" aria-labelledby="pview-notify-title" inert novalidate>
+        <div class="pview__notify-head">
+          <span class="pview__bell" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15L6 16Z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>
+          </span>
+          <div>
+            <strong id="pview-notify-title">Avísame si vuelve</strong>
+            <span data-pview-notify-meta></span>
+          </div>
+          <button class="pview__notify-close" type="button" data-pview-notify-close aria-label="Cerrar aviso">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+          </button>
+        </div>
+        <div class="pview__notify-body">
+          <div class="composer__row pview__notify-row">
+            <label for="pview-email" class="sr-only">Tu email</label>
+            <input id="pview-email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="Escribe tu email…" required>
+            <button type="submit" class="composer__send" aria-label="Avisarme">
+              <svg class="composer__arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m0 0-6 6m6-6 6 6"/></svg>
+              <svg class="composer__check" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+            </button>
+          </div>
+          <label class="composer__consent pview__notify-consent">
+            <input type="checkbox" name="consent" data-pview-notify-consent>
+            <span>Quiero que nassville me escriba cuando vuelva y he leído la <a href="privacidad.html">política de privacidad</a>.</span>
+          </label>
+          <p class="composer__error pview__notify-error" data-pview-notify-error role="alert" hidden></p>
+        </div>
+        <p class="pview__notify-done" data-pview-notify-done aria-live="polite"></p>
+      </form>
+    </footer>
+  </dialog>
+
+  <div class="toast" data-toast role="status" aria-live="polite"></div>
+
+  <script src="js/data.js?v=60"></script>
+  <script src="js/logo-paths.js?v=60"></script>
+  <script src="js/bag-store.js?v=60"></script>
+  <script src="js/sfx.js?v=60"></script>
+  <script src="js/main.js?v=60"></script>
+</body>
+</html>
