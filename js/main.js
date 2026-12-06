@@ -457,12 +457,75 @@
     return el("li", { class: "card reveal" + (st === "out" ? " is-out" : ""), id: "product-" + p.id }, [link]);
   }
 
-  // la fila del último lanzamiento: dos fotos y el panel perla
+  /* la fila del último lanzamiento: fotos y el panel perla.
+     En ordenador se ven dos fotos fijas (una por color, o las dos primeras).
+     En móvil y tablet es la galería deslizable de la v1: todas las fotos de
+     la prenda, una por gesto (scroll-snap-stop), con rayas de posición y la
+     etiqueta del color. El deslizamiento es nativo en horizontal, así que el
+     scroll vertical de la página no se toca. Un toque abre la ficha. */
+  function leadGallery(p, ci) {
+    var shots = [];
+    p.colorways.forEach(function (c, k) {
+      c.images.forEach(function (src, i) { shots.push({ src: src, color: c.name, k: k, i: i }); });
+    });
+    // las dos que se ven en ordenador
+    var pair = p.colorways.length > 1
+      ? p.colorways.slice(0, 2).map(function (c) { return c.images[0]; })
+      : p.colorways[ci].images.slice(0, 2);
+    var many = p.colorways.length > 1;
+    var track = el("div", { class: "lead__track", "aria-label": "Fotos de " + p.name + ". Desliza para ver más" });
+    var bars = el("span", { class: "editions lead__bars", "aria-hidden": "true" });
+    var tag = many ? el("span", { class: "lead__tag", "aria-hidden": "true" }) : null;
+    shots.forEach(function (s2, n) {
+      var im = cardImg(s2.src, n === 0 ? p.name + ", " + p.type : "", n === 0);
+      im.draggable = false;
+      if (pair.indexOf(s2.src) > -1 && (!many || s2.i === 0)) im.classList.add("is-pair");
+      im.dataset.color = s2.color;
+      track.appendChild(im);
+      bars.appendChild(el("button", { type: "button", tabindex: "-1" }));
+    });
+    var at = -1;
+    function paint(i) {
+      if (i === at) return;
+      at = i;
+      $$("button", bars).forEach(function (b, k) { b.classList.toggle("is-on", k === i); });
+      if (tag) tag.textContent = shots[i].color;
+    }
+    paint(0);
+    track.addEventListener("scroll", function () {
+      paint(Math.max(0, Math.min(shots.length - 1, Math.round(track.scrollLeft / Math.max(track.clientWidth, 1)))));
+    }, { passive: true });
+    // un toque (sin deslizar) lleva a la ficha, en el color de la foto
+    var down = null;
+    track.addEventListener("pointerdown", function (e) { down = { x: e.clientX, y: e.clientY }; });
+    track.addEventListener("click", function (e) {
+      if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 8) return;
+      location.href = productUrl(p, shots[Math.max(at, 0)].k);
+    });
+    // pista de que hay más fotos: la primera vez que se ve en móvil, la
+    // galería asoma la siguiente foto y vuelve
+    if ("IntersectionObserver" in window && !reduceMotion) {
+      var hint = new IntersectionObserver(function (entries) {
+        if (!entries[0].isIntersecting) return;
+        hint.disconnect();
+        if (track.scrollWidth <= track.clientWidth + 4 || track.scrollLeft > 0) return;
+        setTimeout(function () {
+          if (track.scrollLeft > 0) return;
+          track.classList.add("is-hinting");
+          var imgs = $$("img", track).slice(0, 2);
+          imgs.forEach(function (im) {
+            im.animate([{ transform: "none" }, { transform: "translateX(-14%)" }, { transform: "none" }], { duration: 1100, easing: "cubic-bezier(0.45, 0, 0.2, 1)" });
+          });
+          setTimeout(function () { track.classList.remove("is-hinting"); }, 1150);
+        }, 500);
+      }, { threshold: 0.6 });
+      hint.observe(track);
+    }
+    return el("div", { class: "lead__media" + (many ? " has-colors" : "") }, [track, tag, bars]);
+  }
+
   function leadCard(p) {
     var ci = firstColor(p);
-    var pics = p.colorways.length > 1
-      ? p.colorways.map(function (c) { return c.images[0]; }).slice(0, 2)
-      : p.colorways[ci].images.slice(0, 2);
     var parts = p.name.split(" & ");
     var title = el("h3", { class: "lead__name" });
     parts.forEach(function (t, i) {
@@ -475,7 +538,7 @@
     })) : null;
     var drop = p.drop ? dropById(p.drop) : null;
     return el("li", { class: "lead reveal", id: "product-" + p.id }, [
-      el("a", { class: "lead__media", href: productUrl(p, ci), tabindex: "-1", "aria-hidden": "true" }, pics.map(function (src, i) { return cardImg(src, "", i === 0); })),
+      leadGallery(p, ci),
       el("div", { class: "lead__body" }, [
         el("p", { class: "lead__kick", text: "Último lanzamiento" }),
         title,
@@ -712,6 +775,90 @@
     }
   }
 
+  /* ---------- Anclas: llegar al principio real de cada sección ----------
+     El salto nativo calcula el destino al empezar; si por el camino se cargan
+     fotos (lazy) la sección se desplaza y el scroll se queda a medias. Aquí
+     el destino se recalcula al terminar y se corrige hasta que encaja.
+     Destino: el borde superior del contenido de la sección (su padding
+     superior es aire de separación con la anterior) menos la cabecera fija y
+     un respiro de 24 px. Si la persona toca, rueda o pulsa una tecla, se
+     deja de corregir. */
+  var ANCHOR_AIR = 24;
+  function barHeight() {
+    var bar = $("[data-chatbar]");
+    return bar ? bar.getBoundingClientRect().height : 0;
+  }
+  function anchorY(node) {
+    var pad = node.tagName === "SECTION" ? parseFloat(getComputedStyle(node).paddingTop) || 0 : 0;
+    var air = Math.min(ANCHOR_AIR, pad);
+    var y = node.getBoundingClientRect().top + window.scrollY + pad - air - barHeight();
+    return Math.max(0, Math.min(y, document.documentElement.scrollHeight - window.innerHeight));
+  }
+  var goToken = 0;
+  function goTo(node, smooth, done) {
+    if (!node) return;
+    var token = ++goToken, fixes = 0, quiet = null;
+    var behavior = smooth && !reduceMotion ? "smooth" : "instant";
+    function stop() { goToken++; cleanup(); }
+    function cleanup() {
+      clearTimeout(quiet);
+      window.removeEventListener("scroll", onScroll);
+      ["wheel", "touchstart", "keydown"].forEach(function (t) { window.removeEventListener(t, stop, true); });
+    }
+    function settle() {
+      if (token !== goToken) return;
+      var y = anchorY(node), off = Math.abs(window.scrollY - y);
+      if (off > 2 && fixes++ < 4) {
+        var b = off > window.innerHeight ? behavior : "instant";
+        window.scrollTo({ top: y, behavior: b });
+        if (b === "instant") arm(120);
+        return;
+      }
+      cleanup();
+      if (done) done();
+    }
+    function arm(ms) { clearTimeout(quiet); quiet = setTimeout(settle, ms); }
+    function onScroll() { arm(140); }
+    window.addEventListener("scroll", onScroll, { passive: true });
+    ["wheel", "touchstart", "keydown"].forEach(function (t) { window.addEventListener(t, stop, { capture: true, passive: true }); });
+    var y0 = anchorY(node);
+    if (Math.abs(window.scrollY - y0) < 2) { arm(0); return; }
+    window.scrollTo({ top: y0, behavior: behavior });
+    arm(behavior === "smooth" ? 400 : 60);
+  }
+  function setupAnchors() {
+    document.addEventListener("click", function (e) {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      var a = e.target.closest && e.target.closest("a[href]");
+      if (!a) return;
+      var url = new URL(a.getAttribute("href"), location.href);
+      if (!url.hash || url.pathname !== location.pathname || url.search !== location.search) return;
+      var id = decodeURIComponent(url.hash.slice(1));
+      if (/^drop-/.test(id)) return; // los capítulos los gestiona renderDrops
+      var node = id === "top" ? document.body : document.getElementById(id);
+      if (!node) return;
+      e.preventDefault();
+      if (location.hash !== url.hash) history.pushState(null, "", url.hash);
+      if (id === "top") { window.scrollTo({ top: 0, behavior: reduceMotion ? "instant" : "smooth" }); return; }
+      goTo(node, true, function () {
+        // el foco va a la sección, para el teclado y los lectores de pantalla
+        if (!node.hasAttribute("tabindex")) node.setAttribute("tabindex", "-1");
+        node.focus({ preventScroll: true });
+      });
+    });
+    // al entrar con #seccion en la dirección, se recoloca cuando cargan las fotos
+    var touched = false;
+    ["wheel", "touchstart", "keydown"].forEach(function (t) { window.addEventListener(t, function () { touched = true; }, { once: true, passive: true }); });
+    function fromLoad() {
+      if (touched) return;
+      var id = location.hash.slice(1);
+      var node = id && document.getElementById(/^drop-/.test(id) ? "drops" : decodeURIComponent(id));
+      if (node && node.tagName === "SECTION") goTo(node, false);
+    }
+    fromLoad();
+    window.addEventListener("load", fromLoad);
+  }
+
   /* ---------- Aviso del último lanzamiento: C1 en móvil, C3 en ordenador ----------
      Llega a los 4 s, una vez por visita, se va solo a los 10 s y lleva a la
      novedad en la tienda. En móvil es una notificación arriba (C1); en
@@ -729,14 +876,20 @@
     var shortType = p.type.split(" · ")[0];
     var href = "#product-" + p.id;
 
-    // C1 · móvil: notificación arriba
-    var push = el("a", { class: "launch launch--push", href: href }, [
-      el("span", { class: "launch__ava", "data-logo": "emblem", "aria-hidden": "true" }),
-      el("span", { class: "launch__txt" }, [
-        el("span", { class: "launch__from" }, [el("b", { text: "nassville" }), el("small", { text: "ahora" })]),
-        el("span", { html: "Ya en la tienda: <strong></strong>. Toca para verla." })
+    // C1 · móvil: notificación arriba. Se cierra con la ×, deslizándola hacia
+    // arriba o sola a los 10 s
+    var pushX = el("button", { class: "launch__x", type: "button", "aria-label": "Cerrar aviso", html: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg>' });
+    var push = el("div", { class: "launch launch--push" }, [
+      el("a", { class: "launch__hit", href: href }, [
+        el("span", { class: "launch__ava", "data-logo": "emblem", "aria-hidden": "true" }),
+        el("span", { class: "launch__txt" }, [
+          el("span", { class: "launch__from" }, [el("b", { text: "nassville" }), el("small", { text: "ahora" })]),
+          el("span", { html: "Ya en la tienda: <strong></strong>. Toca para verla." })
+        ]),
+        el("img", { class: "launch__thumb", src: thumb(c.images[0]), alt: "" })
       ]),
-      el("img", { class: "launch__thumb", src: thumb(c.images[0]), alt: "" })
+      pushX,
+      el("span", { class: "launch__grab", "aria-hidden": "true" })
     ]);
     $("strong", push).textContent = p.name;
 
@@ -761,6 +914,7 @@
     host.style.setProperty("--life", cfg.duration + "ms");
     paintLogos();
 
+    var mobile = window.matchMedia("(max-width: 720px)").matches;
     var hideTimer = null, left = cfg.duration, started = 0;
     function hide() {
       clearTimeout(hideTimer);
@@ -769,8 +923,40 @@
       setTimeout(function () { host.hidden = true; }, 400);
     }
     function run() { started = Date.now(); hideTimer = setTimeout(hide, left); host.classList.remove("is-paused"); }
-    function pause() { clearTimeout(hideTimer); left -= Date.now() - started; host.classList.add("is-paused"); }
+    function pause() { if (host.classList.contains("is-paused")) return; clearTimeout(hideTimer); left -= Date.now() - started; host.classList.add("is-paused"); }
     close.addEventListener("click", hide);
+    pushX.addEventListener("click", hide);
+    // deslizar hacia arriba la descarta (como las notificaciones del móvil)
+    var sw = null;
+    push.addEventListener("pointerdown", function (e) {
+      if (e.pointerType === "mouse" || e.target.closest(".launch__x")) return;
+      sw = { y: e.clientY, dy: 0, id: e.pointerId };
+      push.style.transition = "none";
+      pause();
+    });
+    push.addEventListener("pointermove", function (e) {
+      if (!sw || e.pointerId !== sw.id) return;
+      sw.dy = Math.min(0, e.clientY - sw.y);
+      if (sw.dy < -4) push.classList.add("is-dragging");
+      push.style.transform = "translate(-50%, " + (sw.dy < 0 ? sw.dy : sw.dy * 0.2) + "px)";
+    });
+    function swEnd(e) {
+      if (!sw || (e && e.pointerId !== sw.id)) return;
+      var dy = sw.dy; sw = null;
+      push.style.transition = "";
+      if (dy < -36) {
+        push.style.transform = "translate(-50%, calc(-100% - 90px))";
+        setTimeout(hide, 220);
+      } else {
+        push.style.transform = "";
+        run();
+      }
+      setTimeout(function () { push.classList.remove("is-dragging"); }, 0);
+    }
+    push.addEventListener("pointerup", swEnd);
+    push.addEventListener("pointercancel", swEnd);
+    // un deslizamiento no debe abrir el enlace
+    push.addEventListener("click", function (e) { if (push.classList.contains("is-dragging")) { e.preventDefault(); e.stopPropagation(); } }, true);
     $$("a", host).forEach(function (a) { a.addEventListener("click", hide); });
     // con el ratón encima o el foco dentro no se va
     host.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") pause(); });
@@ -787,9 +973,13 @@
       host.hidden = false;
       void host.offsetWidth;
       host.classList.add("is-in");
-      sfx("receive");
+      // el sonido solo si el navegador ya deja (tras un primer toque); si no,
+      // suena en el primer toque mientras el aviso siga a la vista
+      if (window.Sfx && window.Sfx.playSoon) {
+        window.Sfx.playSoon("notify", cfg.duration, function () { return host.classList.contains("is-in"); });
+      }
       run();
-    }, reduceMotion ? 0 : cfg.delay);
+    }, reduceMotion ? 0 : (mobile ? (cfg.delayMobile || cfg.delay) : cfg.delay));
   }
 
   /* ---------- Drops (propuesta B1 «Capítulos») ----------
@@ -805,23 +995,39 @@
   function renderDrops() {
     var index = $("[data-drops-index]");
     var stage = $("[data-drops-stage]");
-    if (!index || !stage) return;
+    var section = $("#drops");
+    if (!index || !stage || !section) return;
     var list = D.drops.map(function (d, i) { return { d: d, n: i + 1 }; }).reverse(); // el último, primero
     var links = {};
+    var EASE_OUT = "cubic-bezier(0.16, 1, 0.3, 1)";   // salida rápida y frenada larga
+    var EASE_IN = "cubic-bezier(0.55, 0, 1, 0.45)";
 
+    // marcador del drop activo: una raya que viaja por el índice (ordenador)
+    var marker = el("li", { class: "drops__marker", "aria-hidden": "true" });
+    index.appendChild(marker);
     list.forEach(function (it) {
       var a = el("a", { href: "#drop-" + it.d.id, "data-drop": it.d.id }, [
         el("span", { class: "drops__n", text: pad(it.n) }),
-        el("span", { text: it.d.title })
+        el("span", { class: "drops__t", text: it.d.title })
       ]);
       a.addEventListener("click", function (e) {
         e.preventDefault();
-        show(it.d.id, true);
-        history.replaceState(null, "", "#drop-" + it.d.id);
+        go(it.d.id);
       });
       links[it.d.id] = a;
       index.appendChild(el("li", null, [a]));
     });
+    function placeMarker(instant) {
+      var a = current && links[current];
+      if (!a) return;
+      instant = instant || !marker._placed;
+      marker._placed = true;
+      if (instant) marker.style.transition = "none";
+      marker.style.transform = "translateY(" + a.offsetTop + "px)";
+      marker.style.height = a.offsetHeight + "px";
+      if (instant) { void marker.offsetWidth; marker.style.transition = ""; }
+    }
+    window.addEventListener("resize", function () { placeMarker(true); });
 
     function collage(d) {
       var box = el("div", { class: "collage" });
@@ -855,84 +1061,187 @@
       return box;
     }
 
-    function chapter(it, prev) {
-      var d = it.d;
+    // botón al drop vecino: dir 1 = más antiguo, -1 = más reciente
+    function stepLink(it, dir) {
+      var a = el("a", { class: "chapter__step chapter__step--" + (dir > 0 ? "older" : "newer"), href: "#drop-" + it.d.id }, [
+        el("span", { class: "chapter__step-k serif", text: dir > 0 ? "Drop anterior" : "Drop siguiente" }),
+        el("b", null, [
+          dir < 0 ? el("span", { class: "chapter__arrow", "aria-hidden": "true", text: "←" }) : null,
+          el("span", { text: it.d.title }),
+          dir > 0 ? el("span", { class: "chapter__arrow", "aria-hidden": "true", text: "→" }) : null
+        ])
+      ]);
+      a.addEventListener("click", function (e) { e.preventDefault(); go(it.d.id); });
+      return a;
+    }
+
+    function chapter(k) {
+      var it = list[k], d = it.d;
       var p = d.product ? productById(d.product) : null;
+      // cada línea del título va en su máscara para la entrada
+      var title = el("h3", { class: "chapter__title", id: "drop-title-" + d.id, tabindex: "-1" });
       var parts = d.title.split(" & ");
-      var title = el("h3", { class: "chapter__title" });
       parts.forEach(function (t, i) {
-        title.appendChild(document.createTextNode(t + (i < parts.length - 1 ? " &" : "")));
-        if (i < parts.length - 1) title.appendChild(el("br"));
+        title.appendChild(el("span", { class: "chapter__line" }, [el("span", { text: t + (i < parts.length - 1 ? " &" : "") })]));
       });
       if (d.concept) title.appendChild(el("span", { class: "serif chapter__concept", text: d.concept }));
       else { var s = slot("Concepto en una frase"); if (s) title.appendChild(s); }
 
       var facts = el("dl", { class: "chapter__facts" });
-      function fact(k, v) { facts.appendChild(el("div", null, [el("dt", { text: k }), el("dd", null, [typeof v === "string" ? document.createTextNode(v) : v])])); }
+      function fact(k2, v) { facts.appendChild(el("div", null, [el("dt", { text: k2 }), el("dd", null, [typeof v === "string" ? document.createTextNode(v) : v])])); }
       if (d.date) fact("Lanzamiento", d.date);
       if (d.inspiration) fact("Inspiración", d.inspiration);
       if (p) {
         var st = productState(p);
-        fact("En la tienda", el("a", { class: "chapter__shop", href: (stage.dataset.base || "") + productUrl(p), text: st === "out" ? "Ver la prenda · agotada" : "Ver la prenda →" }));
+        fact("En la tienda", el("a", { class: "chapter__shop", href: productUrl(p), text: st === "out" ? "Ver la prenda · agotada" : "Ver la prenda →" }));
       }
       if (SHOW_SLOTS) {
         if (!d.date) fact("Lanzamiento", slot("Fecha"));
         if (!d.inspiration) fact("Inspiración", slot("Inspiración"));
       }
-
       var intro = el("div", { class: "chapter__intro" }, [
         d.story ? el("p", { class: "chapter__story", text: d.story }) : slot("Historia del drop: qué representa, de dónde sale"),
         facts.children.length ? facts : null
       ]);
       var kick = el("p", { class: "chapter__kick" }, [
         el("b", { text: "Drop " + pad(it.n) }),
+        el("span", { class: "chapter__of", text: pad(it.n) + " / " + pad(list.length) }),
         d.kicker ? el("span", { text: d.kicker }) : null,
         d.date ? el("span", { text: d.date }) : null
       ]);
-      var next = prev ? el("a", { class: "chapter__next", href: "#drop-" + prev.d.id }, [
-        el("span", { class: "serif", text: "Drop anterior" }),
-        el("b", { text: prev.d.title + " →" })
-      ]) : null;
-      if (next) next.addEventListener("click", function (e) { e.preventDefault(); show(prev.d.id, true, true); history.replaceState(null, "", "#drop-" + prev.d.id); });
+      var steps = el("nav", { class: "chapter__steps", "aria-label": "Otros drops" }, [
+        list[k - 1] ? stepLink(list[k - 1], -1) : el("span"),
+        list[k + 1] ? stepLink(list[k + 1], 1) : null
+      ]);
       return el("article", { class: "chapter" + (d.featured ? " is-featured" : ""), id: "drop-" + d.id, "aria-labelledby": "drop-title-" + d.id }, [
-        kick, title, intro, collage(d), next
+        el("span", { class: "chapter__num", "aria-hidden": "true", text: pad(it.n) }),
+        kick, title, intro.children.length ? intro : null, collage(d), steps
       ]);
     }
 
-    var current = null;
-    function show(id, animate, toTop) {
-      var k = list.findIndex(function (it) { return it.d.id === id; });
-      if (k < 0) k = 0;
-      var it = list[k];
-      if (current === it.d.id) return;
-      current = it.d.id;
-      Object.keys(links).forEach(function (key) {
-        links[key].classList.toggle("is-on", key === it.d.id);
-        if (key === it.d.id) links[key].setAttribute("aria-current", "true"); else links[key].removeAttribute("aria-current");
+    /* ---- movimiento ----
+       Entrada del capítulo: el número grande se desliza desde el lado por el
+       que se viaja, el título sube línea a línea desde su máscara y las fotos
+       se destapan (cortinilla + la foto se asienta) a medida que entran en
+       pantalla. Salida: el capítulo se aparta hacia el lado contrario. */
+    function anim(node, frames, opts) { return node && node.animate ? node.animate(frames, opts) : null; }
+    var figObs = "IntersectionObserver" in window ? new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        figObs.unobserve(e.target);
+        uncover(e.target, 0);
       });
-      var node = chapter(it, list[k + 1]);
-      $("h3", node).id = "drop-title-" + it.d.id;
-      stage.innerHTML = "";
-      stage.appendChild(node);
-      if (animate && !reduceMotion && node.animate) node.animate([{ opacity: 0, transform: "translateY(12px)" }, { opacity: 1, transform: "none" }], { duration: 360, easing: ENTER });
-      if (animate) {
-        var top = $("#drops").getBoundingClientRect().top;
-        if (toTop || top < -40) $("#drops").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
-        // en móvil el índice es una tira: la pastilla activa se pone a la vista
-        links[it.d.id].scrollIntoView({ block: "nearest", inline: "center", behavior: reduceMotion ? "auto" : "smooth" });
-      }
+    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.12 }) : null;
+    function uncover(f, delay) {
+      f.classList.remove("is-veiled");
+      if (reduceMotion) return;
+      anim(f, [{ clipPath: "inset(100% 0 0 0 round 8px)", opacity: 1 }, { clipPath: "inset(0 0 0 0 round 8px)", opacity: 1 }], { duration: 760, delay: delay, easing: EASE_OUT, fill: "backwards" });
+      anim($("img", f), [{ transform: "scale(1.18)" }, { transform: "scale(1)" }], { duration: 1100, delay: delay, easing: EASE_OUT, fill: "backwards" });
+    }
+    function enter(node, dir) {
+      var figs = $$(".collage > *", node);
+      if (reduceMotion || !node.animate) { return; }
+      dir = dir || 1;
+      anim($(".chapter__num", node), [{ opacity: 0, transform: "translateX(" + 12 * dir + "%)" }, { opacity: 1, transform: "none" }], { duration: 900, easing: EASE_OUT, fill: "backwards" });
+      anim($(".chapter__kick", node), [{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }], { duration: 500, easing: EASE_OUT, fill: "backwards" });
+      $$(".chapter__line > span", node).forEach(function (s, i) {
+        anim(s, [{ transform: "translateY(105%)" }, { transform: "none" }], { duration: 760, delay: 80 + i * 90, easing: EASE_OUT, fill: "backwards" });
+      });
+      anim($(".chapter__intro", node), [{ opacity: 0, transform: "translateY(14px)" }, { opacity: 1, transform: "none" }], { duration: 600, delay: 260, easing: EASE_OUT, fill: "backwards" });
+      // las fotos que ya se ven se destapan en cadena; las de abajo, al llegar
+      var vh = window.innerHeight, k = 0;
+      figs.forEach(function (f) {
+        f.classList.add("is-veiled");
+        var r = f.getBoundingClientRect();
+        if (r.top < vh * 0.92) uncover(f, 220 + k++ * 90);
+        else if (figObs) figObs.observe(f);
+        else f.classList.remove("is-veiled");
+      });
+    }
+    function leave(node, dir) {
+      if (!node || reduceMotion || !node.animate) return Promise.resolve();
+      var a = anim(node, [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateX(" + (-40 * dir) + "px)" }], { duration: 240, easing: EASE_IN, fill: "forwards" });
+      return a.finished.catch(function () {});
     }
 
-    // un enlace #drop-… (desde la tienda o la ficha) abre ese capítulo
-    function fromHash() {
+    var current = null, busy = false, queued = null;
+    function mark(id) {
+      Object.keys(links).forEach(function (key) {
+        links[key].classList.toggle("is-on", key === id);
+        if (key === id) links[key].setAttribute("aria-current", "true"); else links[key].removeAttribute("aria-current");
+      });
+      placeMarker(false);
+    }
+    function mount(k) {
+      var node = chapter(k);
+      stage.innerHTML = "";
+      stage.appendChild(node);
+      return node;
+    }
+    // cambio de drop pedido por la persona: aparta el capítulo, vuelve al
+    // principio de la sección (con el escenario vacío, así el salto no se ve)
+    // y trae el nuevo. Si llega otro clic a mitad, se atiende el último.
+    function go(id) {
+      if (busy) { queued = id; return; }
+      var k = list.findIndex(function (it) { return it.d.id === id; });
+      if (k < 0 || list[k].d.id === current) return;
+      var from = list.findIndex(function (it) { return it.d.id === current; });
+      var dir = k > from ? 1 : -1;
+      busy = true;
+      var old = stage.firstElementChild;
+      current = list[k].d.id;
+      mark(current);
+      history.replaceState(null, "", "#drop-" + current);
+      sfx("deal");
+      links[current].scrollIntoView({ block: "nearest", inline: "center", behavior: reduceMotion ? "instant" : "smooth" });
+      leave(old, dir).then(function () {
+        stage.style.minHeight = stage.offsetHeight + "px"; // sin saltos mientras se cambia
+        var far = Math.abs(window.scrollY - anchorY(section)) > 2;
+        var node = mount(k);
+        if (far) window.scrollTo({ top: anchorY(section), behavior: "instant" });
+        stage.style.minHeight = "";
+        enter(node, dir);
+        $(".chapter__title", node).focus({ preventScroll: true });
+        // las fotos de arriba cargan después del salto: se recoloca si se mueve
+        if (far) goTo(section, false);
+        busy = false;
+        if (queued) { var q = queued; queued = null; go(q); }
+      });
+    }
+
+    // al llegar con #drop-… (desde la tienda o la ficha) o al cambiar la dirección
+    function fromHash(initial) {
       var m = location.hash.match(/^#drop-(.+)$/);
       if (!m) return false;
-      show(decodeURIComponent(m[1]), false);
-      $("#drops").scrollIntoView();
+      var id = decodeURIComponent(m[1]);
+      if (initial || current === null) {
+        var k = Math.max(0, list.findIndex(function (it) { return it.d.id === id; }));
+        current = list[k].d.id;
+        mark(current);
+        mount(k);
+        goTo(section, false);
+      } else go(id);
       return true;
     }
-    if (!fromHash()) show((D.drops.filter(function (d) { return d.featured; })[0] || list[0].d).id, false);
-    window.addEventListener("hashchange", fromHash);
+    if (!fromHash(true)) {
+      var k0 = Math.max(0, list.findIndex(function (it) { return it.d.featured; }));
+      current = list[k0].d.id;
+      mark(current);
+      mount(k0);
+    }
+    window.addEventListener("hashchange", function () { fromHash(false); });
+
+    // la primera vez que se ve el capítulo, entra con su animación
+    if ("IntersectionObserver" in window && !reduceMotion) {
+      var first = stage.firstElementChild;
+      $$(".collage > *", first).forEach(function (f) { f.classList.add("is-veiled"); });
+      var seen = new IntersectionObserver(function (entries) {
+        if (!entries[0].isIntersecting) return;
+        seen.disconnect();
+        if (stage.firstElementChild === first) enter(first, 1);
+      }, { threshold: 0.12 });
+      seen.observe(stage);
+    }
   }
 
   /* ---------- Ficha de producto (propuesta F1 «Mosaico + panel blanco») ----------
@@ -1029,6 +1338,14 @@
         gal.appendChild(b);
         return im;
       });
+      // ordenador: escaparate de tres fotos; si hay más, la tercera lo dice
+      // y abre el visor, donde se ven todas
+      if (imgs.length > 3) {
+        var third = gal.children[2];
+        third.appendChild(el("span", { class: "pdp__more", "aria-hidden": "true", text: "+" + (imgs.length - 3) + (imgs.length - 3 === 1 ? " foto" : " fotos") }));
+        third.setAttribute("aria-label", "Ampliar foto 3 y ver las " + imgs.length + " fotos");
+      }
+      gal.dataset.n = Math.min(imgs.length, 3);
       gal.scrollLeft = 0;
       count.textContent = "1 / " + imgs.length;
       count.hidden = imgs.length < 2;
@@ -1793,6 +2110,7 @@
   setupNewsletter();
   setupSizeGuide();
   setupChrome();
+  setupAnchors();
   launchNotice();
   setupProductViewer();
   setupReveal($$(".card, .lead").concat($$("main > section > .reveal, .about .reveal, .social .reveal, .shop__head .reveal, .reveal--title")));

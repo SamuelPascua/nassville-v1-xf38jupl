@@ -40,8 +40,9 @@ window.NASS = {
     },
     arbitration: false,                           // NO adheridos a la Junta Arbitral de Consumo de Aragón
     newsletter: { provider: null },               // Mailchimp / Brevo / otra: pendiente
-    // aviso del último lanzamiento (C1 en móvil, C3 en ordenador)
-    launch: { product: "brazil-england", delay: 4000, duration: 10000 }
+    // aviso del último lanzamiento (C1 en móvil, C3 en ordenador), en ms
+    // delay: ordenador; delayMobile: móvil (antes, para que se vea al entrar)
+    launch: { product: "brazil-england", delay: 4000, delayMobile: 2200, duration: 10000 }
   },
 
   // guía de tallas: largo, ancho de pecho y largo de manga (cm) por talla.
