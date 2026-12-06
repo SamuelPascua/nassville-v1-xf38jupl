@@ -14,7 +14,7 @@ Lista de comprobación para pasar de la versión de prueba
 - [ ] Rellenar todos los datos marcados en amarillo (`<mark class="todo">`) en `privacidad.html`,
       `terminos.html` y `ayuda.html`: titular, NIF/CIF, dirección, dirección de devoluciones,
       plazos de entrega, Canarias/Ceuta/Melilla y proveedor de email. Comprobarlo con:
-      `grep -n 'class="todo"' *.html` → no debe salir nada.
+      `grep -n 'class="todo' *.html` → no debe salir nada.
 - [ ] Quitar el aviso amarillo «Pendiente antes de publicar / vender» (`<aside class="legal__todo">`)
       de privacidad y términos.
 - [ ] Confirmar en `js/data.js` lo que vale `null` (tallas sin confirmar, medidas de la guía, textos

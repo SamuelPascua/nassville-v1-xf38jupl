@@ -1159,7 +1159,7 @@
       }))
     ]);
     var wrap = el("div", { class: "guide__body" }, [
-      el("figure", { class: "guide__fig", "aria-hidden": "true", html: '<svg viewBox="0 0 200 160"><path d="M62 18 40 26 12 60l22 16 14-14v86h104V62l14 14 22-16-28-34-22-8c-4 12-18 20-38 20S66 30 62 18Z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M48 66h104" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4"/><path d="M164 30v118" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4"/><path d="M114 22 178 64" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4"/><text x="100" y="60" text-anchor="middle">pecho</text><text x="176" y="100" text-anchor="middle" transform="rotate(90 176 100)">largo</text><text x="160" y="36">manga</text></svg>' }),
+      el("figure", { class: "guide__fig", "aria-hidden": "true", html: '<svg viewBox="0 0 200 160"><path d="M62 18 40 26 12 60l22 16 14-14v86h104V62l14 14 22-16-28-34-22-8c-4 12-18 20-38 20S66 30 62 18Z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M48 66h104" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4"/><path d="M164 30v118" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4"/><path d="M114 22 178 64" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4"/><text x="100" y="60" text-anchor="middle">pecho</text><text x="176" y="100" text-anchor="middle" transform="rotate(90 176 100)">largo</text><text x="150" y="18" text-anchor="middle">manga</text></svg>' }),
       table
     ]);
     if (!G) {

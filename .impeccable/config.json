@@ -68,6 +68,15 @@
         ],
         "createdAt": "2026-11-27T16:50:53.324Z",
         "reason": "Claude: Big Shoulders Display is the DESIGN.md display face; the name match failed"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "producto.html"
+        ],
+        "createdAt": "2026-12-06T16:33:05.798Z",
+        "reason": "Agent: size-guide dialog body has 24px bottom inset, verified in screenshot"
       }
     ]
   }
