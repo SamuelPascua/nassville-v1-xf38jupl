@@ -34,7 +34,7 @@
   var GAP = {
     tap: 45, hover: 120, tick: 30, reel: 160, key: 0, typing: 1800, stamp: 130,
     card: 70, deal: 600, register: 250, remove: 150, deny: 300, send: 200,
-    receive: 300, on: 0, check: 60, spin: 65
+    receive: 300, on: 0, check: 60, spin: 65, notify: 4000
   };
 
   function unlock() {
@@ -56,7 +56,17 @@
       var d = noiseBuf.getChannelData(0);
       for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     }
-    if (ctx.state === "suspended") ctx.resume();
+    if (ctx.state === "suspended") ctx.resume().then(flushSoon, function () {});
+    else flushSoon();
+  }
+  // sonidos que esperan al primer toque: el navegador no deja sonar nada
+  // antes; si el motivo sigue vigente (until), suena entonces
+  var soon = [];
+  function flushSoon() {
+    if (!ctx || ctx.state !== "running") return;
+    var now = performance.now(), list = soon;
+    soon = [];
+    list.forEach(function (s) { if (now < s.until && (!s.still || s.still())) play(s.name, s.opts); });
   }
   ["pointerdown", "keydown", "touchend"].forEach(function (t) {
     window.addEventListener(t, unlock, { capture: true, passive: true });
@@ -199,6 +209,14 @@
       tone(t, { f: (78 + 30 * fast) * r, to: 48 * r, a: 0.018, d: d, peak: 0.32 * g });
       noise(t, { type: "lowpass", f: 260 + 380 * fast, to: 140, a: 0.03, d: d * 0.9, q: 0.7, peak: 0.22 * g });
     },
+    // aviso de lanzamiento: campanita de cristal en dos tiempos (quinta que
+    // sube) con un roce de aire al principio. Corto (≈0,4 s) y bajito
+    notify: function (t) {
+      noise(t, { type: "highpass", f: 3200, a: 0.004, d: 0.05, q: 0.6, peak: 0.018 });
+      tone(t, { type: "triangle", f: 1046.5, d: 0.16, peak: 0.05 });
+      tone(t + 0.085, { f: 1568, d: 0.3, peak: 0.042 });
+      tone(t + 0.085, { f: 3136, d: 0.12, peak: 0.008 });
+    },
     // sonido activado
     on: function (t) {
       tone(t, { f: 660, d: 0.09, peak: 0.05 });
@@ -280,6 +298,13 @@
 
   window.Sfx = {
     play: play,
+    // suena ya si se puede; si no, en el primer toque antes de `ms`
+    // (y solo si still() sigue diciendo que sí)
+    playSoon: function (name, ms, still, opts) {
+      if (!enabled) return;
+      if (ctx && ctx.state === "running") { play(name, opts); return; }
+      soon.push({ name: name, until: performance.now() + ms, still: still, opts: opts });
+    },
     isOn: function () { return enabled; },
     state: function () { return ctx ? ctx.state : "locked"; },
     set: setEnabled

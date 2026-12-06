@@ -25,7 +25,7 @@
   <!-- versión de prueba: fuera de buscadores, solo se entra con el enlace -->
   <meta name="robots" content="noindex, nofollow, noarchive">
   <link rel="preload" href="assets/fonts/big-shoulders-display-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/styles.css?v=61">
+  <link rel="stylesheet" href="css/styles.css?v=62">
   <script type="importmap">
     { "imports": {
       "three": "./js/vendor/three/build/three.module.js",
@@ -110,12 +110,22 @@
     <section class="shop" id="shop" aria-labelledby="shop-title">
       <div class="shop__head">
         <h2 id="shop-title" class="display display--xl reveal reveal--title">Shop</h2>
-        <p class="lede">Toda la colección. El último lanzamiento primero; lo agotado se queda a la vista con su sello.</p>
       </div>
       <ul class="catalog" data-products></ul>
     </section>
 
-    <!-- 3 · ABOUT US: la marca → los drops → vídeos y redes -->
+    <!-- 3 · DROPS (B1): un capítulo por colección, con su índice -->
+    <section class="dropsec" id="drops" aria-labelledby="drops-title">
+      <div class="drops">
+        <nav class="drops__index" aria-labelledby="drops-title">
+          <h2 id="drops-title" class="display">Drops</h2>
+          <ol data-drops-index></ol>
+        </nav>
+        <div class="drops__stage" data-drops-stage></div>
+      </div>
+    </section>
+
+    <!-- 4 · ABOUT US: la marca → vídeos y redes -->
     <section class="about" id="about" aria-labelledby="about-title">
       <div class="about__head">
         <h2 id="about-title" class="display display--xl reveal reveal--title">About Us</h2>
@@ -154,19 +164,9 @@
         </div>
       </div>
 
-      <!-- Drops (B1): un capítulo por colección, con su índice -->
-      <div class="drops" id="drops" aria-labelledby="drops-title">
-        <nav class="drops__index" aria-labelledby="drops-title">
-          <h2 id="drops-title" class="display">Drops</h2>
-          <ol data-drops-index></ol>
-        </nav>
-        <div class="drops__stage" data-drops-stage aria-live="polite"></div>
-      </div>
-
       <div class="videos" id="videos" aria-labelledby="videos-title">
         <div class="videos__head reveal reveal--title">
           <h2 id="videos-title" class="display">Notas de vídeo</h2>
-          <p class="lede">Lo que grabamos mientras lo hacemos. Toca para verlo con sonido.</p>
         </div>
         <ul class="notes" data-notes></ul>
         <ul class="films" data-films></ul>
@@ -250,11 +250,11 @@
 
   <div class="toast" data-toast role="status" aria-live="polite"></div>
 
-  <script src="js/data.js?v=61"></script>
-  <script src="js/logo-paths.js?v=61"></script>
-  <script src="js/bag-store.js?v=61"></script>
-  <script src="js/sfx.js?v=61"></script>
-  <script src="js/main.js?v=61"></script>
-  <script src="js/hero3d.js?v=61"></script>
+  <script src="js/data.js?v=62"></script>
+  <script src="js/logo-paths.js?v=62"></script>
+  <script src="js/bag-store.js?v=62"></script>
+  <script src="js/sfx.js?v=62"></script>
+  <script src="js/main.js?v=62"></script>
+  <script src="js/hero3d.js?v=62"></script>
 </body>
 </html>
