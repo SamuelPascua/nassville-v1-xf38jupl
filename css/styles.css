@@ -3403,3 +3403,9 @@ mark.todo {
 .legal .guide__fig, .legal .guide__table thead th, .legal .guide__note { color: var(--ink-soft); }
 .legal .guide__table th, .legal .guide__table td { border-color: var(--line); }
 .legal .guide__note a { color: var(--pearl); }
+
+/* ---------- Ayuda: tabla de envíos ---------- */
+.legal__table { width: 100%; margin: 8px 0 20px; border-collapse: collapse; font-size: 0.95rem; }
+.legal__table th, .legal__table td { padding: 12px 10px 12px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.legal__table thead th { font-size: 0.74rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-soft); }
+.legal__table tbody th { font-weight: 700; }

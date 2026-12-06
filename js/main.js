@@ -539,6 +539,7 @@
 
   // la bolsa es un enlace a carrito.html; aquí solo se pinta su número
   function setupBagButton() {
+    if (!Bag) return;
     updateBag(true);
     Bag.onExternalChange(function () { updateBag(true); });
   }
@@ -679,6 +680,7 @@
     var hero = $(".hero");
     var menuBtn = $("[data-menu-button]");
     var sheet = $("[data-menu]");
+    if (!bar || !menuBtn || !sheet) return;
 
     // sin vídeo de portada (ficha, bolsa) la barra va siempre opaca
     var onScroll = function () {
