@@ -1,322 +1,217 @@
 /*
- * Catálogo y drops de nassville (v1).
+ * nassville® — datos de la tienda (v2, diciembre 2026).
  *
- * IMPORTANTE: precios, tallas y stock son DATOS DE EJEMPLO.
- * Sustituirlos por los reales antes de publicar.
+ * FUENTE: respuestas del cliente y su presentación «Indicaciones ajustes web».
+ * Todo lo que el cliente aún no ha confirmado vale null y la web no lo
+ * muestra (o lo muestra como «a consultar»). No rellenar con suposiciones.
+ * Lista completa de lo pendiente: docs/v2-pendientes.md
  *
- * stock por talla: 0 = agotada, 1-3 = últimas unidades, >3 = disponible.
- * images: fotos de la prenda (sola o con modelo) para deslizar y ver en grande.
- * video: fondo de la vista ampliada (start = segundo de inicio); tint: color del filtro.
+ * STOCK — se usan las UNIDADES REALES (lo que queda hoy), nunca las
+ * «encargadas» (lo que se compró al principio):
+ *   número > 0  disponible (1-3 = «quedan pocas»)
+ *   0           agotada
+ *   null        sin confirmar: se ve, no se puede comprar, se invita a escribir
+ *
+ * FOTOS — images: solo fotos de producto (estudio o suelo, sin texto ni
+ * gráficos encima), en el orden en que se ven. Las de calle y campaña van en
+ * los drops. provisional: true = foto en uso hasta que llegue la de estudio.
  */
 window.NASS = {
+  store: {
+    domain: "nassville.store",
+    email: "nassville.corporacion@gmail.com",   // confirmado por el cliente
+    // métodos que el cliente usa hoy; la pasarela de la web AÚN NO está conectada
+    payments: { methods: ["Visa", "Mastercard", "Apple Pay", "PayPal"], live: false },
+    shipping: {
+      freeFrom: 65,                               // gratis en pedidos de más de 65 €
+      zones: [
+        { id: "es", name: "España", carrier: "Correos", price: 3.10, days: null },
+        { id: "eu", name: "Unión Europea", carrier: "SEUR", price: 6.10, days: null },
+        { id: "world", name: "Resto del mundo", carrier: "SEUR", price: 10.20, days: null }
+      ],
+      islands: null                               // Canarias, Ceuta y Melilla: pendiente
+    },
+    returns: {
+      days: 14,                                   // aceptado por el cliente
+      buyerPaysReturn: true,
+      exchanges: "return-and-reorder",           // cambio de talla = devolución + pedido nuevo
+      defectiveCoveredByStore: true,
+      address: null                               // pendiente del cliente
+    },
+    arbitration: false,                           // NO adheridos a la Junta Arbitral de Consumo de Aragón
+    newsletter: { provider: null },               // Mailchimp / Brevo / otra: pendiente
+    // aviso del último lanzamiento (C1 en móvil, C3 en ordenador)
+    launch: { product: "brazil-england", delay: 4000, duration: 10000 }
+  },
+
+  // guía de tallas: largo, ancho de pecho y largo de manga (cm) por talla.
+  // null = el cliente aún no ha pasado las medidas
+  sizeGuide: null,
+
   products: [
     {
-      id: "losing-interest-crewneck",
-      name: "Losing Interest",
-      type: "Crewneck",
-      category: "camisetas",
-      drop: "losing-interest",
-      desc: "Oversize navy. Bordado delante y serigrafía gigante detrás.",
-      price: 55,
+      id: "brazil-england",
+      name: "Brazil & England",
+      type: "Polo shirt · Nassville Sport",
+      isNew: true,
+      drop: "brazil-england",
+      price: 45,                                  // pendiente de confirmación definitiva
       colorways: [
         {
-          name: "Navy",
-          images: ["DQ6ai3OCIwG-2.jpg", "DQ6ai3OCIwG-4.jpg", "DQ6ai3OCIwG-5.jpg", "DQ6ai3OCIwG-3.jpg", "DQ6awDBiDKX-3.jpg", "DQ6ai3OCIwG.jpg", "DQ6awDBiDKX-4.jpg", "DQ6aqPhCNO7-7.jpg", "DQ_jUEKCJ6J-5.jpg", "DQ_jUEKCJ6J-4.jpg", "DQ_jUEKCJ6J.jpg", "DSz7F5_iDeO.jpg"],
-          video: { src: "Dc6hz_ooqou" },
-          tint: "#2a3a8c",
-          stock: { S: 0, M: 2, L: 6, XL: 3 }
-        }
-      ]
-    },
-    {
-      id: "nass-zip-up",
-      name: "NASS Zip-Up",
-      type: "Zip hoodie",
-      category: "sudaderas",
-      drop: "nass",
-      price: 75,
-      colorways: [
-        {
-          name: "Brown washed",
-          images: ["DZpqpVXiM4U-2.jpg", "DZpqpVXiM4U.jpg", "DZpqpVXiM4U-3.jpg", "DZF4fGhCOD9-3.jpg", "DZF4fGhCOD9.jpg", "DZF4fGhCOD9-2.jpg", "Dbdkoc_CCcC.jpg", "Dbdkoc_CCcC-3.jpg", "DYjpaJziJEB-2.jpg"],
-          video: { src: "DYUDJ-aR84h", start: 30 },
-          tint: "#7a5236",
-          stock: { S: 4, M: 5, L: 1, XL: 0 }
+          name: "Brazil",
+          images: ["BE-06.jpg", "BE-07.jpg", "BE-11.jpg"],
+          provisional: true,
+          tint: "#1f7a52",
+          stock: { S: 9, M: 12, L: 7, XL: 2 }
         },
         {
-          name: "Olive washed",
-          images: ["DYUDHm_CC5l.jpg", "DYUDHQyiAkA-5.jpg", "DYUDHQyiAkA.jpg", "DYUDHQyiAkA-2.jpg", "DYUDHQyiAkA-6.jpg", "DYUDHQyiAkA-4.jpg", "DYUDHQyiAkA-3.jpg", "DYUDHm_CC5l-2.jpg"],
-          video: { src: "DYUDJ-aR84h", start: 30 },
-          tint: "#6f6a3c",
-          stock: { S: 0, M: 0, L: 0, XL: 0 }
+          name: "England",
+          images: ["BE-09.jpg", "BE-08.jpg", "BE-02.jpg"],
+          provisional: true,
+          tint: "#2b2f45",
+          stock: { S: 9, M: 12, L: 7, XL: 1 }
         }
       ]
     },
     {
-      id: "toppings-tee",
-      name: "Toppings",
+      id: "toppings-sprite",
+      name: "Toppings Sprite",
       type: "Boxy tee",
-      category: "camisetas",
       drop: "toppings",
-      desc: "Boxy fit, 195 GSM, 100% algodón.",
-      price: 35,
+      price: 27,
       colorways: [
         {
           name: "Cream",
-          images: ["DNJDF6FIfKv-2.jpg", "DNJDF6FIfKv.jpg", "DLfqI2MoGwb-2.jpg", "DLfqI2MoGwb-3.jpg", "DNBLCdfoB7N.jpg", "DaAwdtOCP5l-3.jpg"],
+          images: ["DNJDF6FIfKv-2.jpg", "DLfqI2MoGwb-3.jpg"],
           video: { src: "DNBLGHuIDVZ" },
           tint: "#2e9b55",
-          stock: { S: 5, M: 8, L: 7, XL: 2 }
+          stock: { S: null, M: 19, L: 6, XL: null }   // S y XL: pendiente de confirmar
         }
       ]
-    },
-    {
-      id: "almozara-kit",
-      name: "CD La Almozara",
-      type: "Equipación 25/26",
-      category: "camisetas",
-      drop: "almozara",
-      price: 60,
-      colorways: [
-        {
-          name: "Navy",
-          images: ["DRCKPUsiIOW-4.jpg", "DRCKPUsiIOW-2.jpg", "DRCKPUsiIOW-3.jpg", "DRCKPUsiIOW.jpg"],
-          video: { src: "DQ6aekxiN1R", start: 20 },
-          tint: "#1e5bd6",
-          stock: { S: 3, M: 6, L: 6, XL: 4 }
-        }
-      ]
-    },
-    {
-      id: "washed-hoodie",
-      name: "NASS Hoodie",
-      type: "Hoodie lavada",
-      category: "sudaderas",
-      drop: "nass",
-      price: 70,
-      colorways: [
-        {
-          name: "Washed grey",
-          images: ["DXjCNpUiHGI-3.jpg"],
-          video: { src: "DXjCNpUiHGI-5" },
-          tint: "#7a7a82",
-          stock: { S: 2, M: 3, L: 3, XL: 1 }
-        }
-      ]
-    },
-    {
-      id: "50003-tee",
-      name: "50003",
-      type: "Boxy tee",
-      category: "camisetas",
-      drop: "50003",
-      price: 35,
-      colorways: [
-        {
-          name: "Charcoal",
-          images: ["DIlode2oLMI.jpg", "DIlode2oLMI-2.jpg", "DLfqKT4ILU7.jpg", "DGqSayZImc2.jpg", "DHJISclIC7f.jpg"],
-          video: { src: "DL7bctRIjTd" },
-          tint: "#4a4a55",
-          stock: { S: 0, M: 0, L: 0, XL: 0 }
-        },
-        {
-          name: "Black",
-          images: ["DHJISclIC7f.jpg", "DLfqI2MoGwb.jpg", "DaAwdtOCP5l-2.jpg"],
-          video: { src: "DL7bctRIjTd" },
-          tint: "#26262c",
-          stock: { S: 0, M: 0, L: 0, XL: 0 }
-        }
-      ]
-    },
-    {
-      id: "mascu",
-      name: "Mascu",
-      type: "Figura de colección",
-      category: "objetos",
-      drop: "mascu",
-      price: 30,
-      colorways: [
-        {
-          name: "Edición limitada",
-          images: ["DRsAAoPiDvX-4.jpg", "DRsAAoPiDvX-3.jpg", "DRsAAoPiDvX-5.jpg"],
-          video: { src: "DXjCCKQiGWc", start: 40 },
-          tint: "#2f6f86",
-          stock: { "Única": 0 }
-        }
-      ]
-    }
-  ],
-
-  /* El hilo: del más antiguo (arriba) al más reciente (abajo). */
-  drops: [
-    {
-      id: "50003",
-      stamp: "",
-      title: "50003",
-      lines: ["nassville arrives in Milano.", "Design Brand Official Site. Boxy, 195 GSM, todo algodón."],
-      images: ["DGqSayZImc2.jpg", "DGqSayZImc2-2.jpg", "DIlode2oLMI.jpg", "DLfqKT4ILU7.jpg"],
-      video: { src: "DL7bctRIjTd", ratio: "9/16" }
-    },
-    {
-      id: "toppings",
-      stamp: "",
-      title: "Toppings",
-      lines: ["Verano. Everything taste much better by adding some toppings.", "The details make the difference."],
-      images: ["DNJDF6FIfKv-2.jpg", "DLfqI2MoGwb-3.jpg", "DNBLCdfoB7N.jpg", "DNJDF6FIfKv-3.jpg", "DLfqI2MoGwb-4.jpg"],
-      video: { src: "DNBLGHuIDVZ", ratio: "9/16" }
     },
     {
       id: "losing-interest",
-      stamp: "jue, 29 oct · 22:05",
-      title: "Losing Interest",
-      lead: true,
-      lines: ["me vas a matar pero...", "Losing Interest. New drop. Navy, oversize, bordado delante y serigrafía gigante detrás."],
-      images: ["DQ6aqPhCNO7-7.jpg", "DQ6aqPhCNO7.jpg", "DQ6awDBiDKX-3.jpg", "DQ_jUEKCJ6J-4.jpg", "DQ6aqPhCNO7-5.jpg", "DQ6awDBiDKX-4.jpg", "DQ_jUEKCJ6J-5.jpg", "DQ6aqPhCNO7-8.jpg"],
-      video: { src: "DQ6aqPhCNO7-6", ratio: "3/4" }
+      name: "Losing Interest",
+      type: "Crewneck",
+      price: 35,
+      colorways: [
+        {
+          name: "Navy",
+          images: ["DQ6awDBiDKX-4.jpg", "DQ6ai3OCIwG-2.jpg", "DQ6ai3OCIwG-4.jpg", "DQ6ai3OCIwG-5.jpg", "DQ6ai3OCIwG-3.jpg"],
+          video: { src: "Dc6hz_ooqou" },
+          tint: "#2a3a8c",
+          stock: { S: 0, M: 0, L: 0, XL: 0 }
+        }
+      ]
     },
     {
-      id: "almozara",
-      stamp: "",
-      title: "CD La Almozara",
-      lines: ["Equipación CD La Almozara, Zaragoza. nassville brand official design.", "El barrio también juega."],
-      images: ["DRCKPUsiIOW-2.jpg", "DRCKPUsiIOW-3.jpg", "DRCKPUsiIOW.jpg", "DRCKPUsiIOW-4.jpg"]
+      // «Works On Zip» de la presentación = la antigua «NASS Zip-Up»
+      id: "works-on-zip-up",
+      name: "Works On Zip Up",
+      type: "Zip hoodie",
+      drop: "works-on-zip-up",
+      price: 55,
+      colorways: [
+        {
+          name: "Brown washed",
+          images: ["DZF4fGhCOD9-3.jpg", "DZF4fGhCOD9-2.jpg", "DZF4fGhCOD9.jpg"],
+          video: { src: "DYUDJ-aR84h" },
+          tint: "#7a5236",
+          stock: { S: 0, M: 0, L: 0, XL: null }   // quedan 4 XL: falta saber si son brown u olive
+        },
+        {
+          name: "Olive washed",
+          images: ["DYUDHm_CC5l.jpg", "DYUDHQyiAkA-6.jpg", "DYUDHQyiAkA-3.jpg"],
+          video: { src: "DYUDJ-aR84h" },
+          tint: "#6f6a3c",
+          stock: { S: 0, M: 0, L: 0, XL: null }
+        }
+      ]
     },
     {
-      id: "mascu",
-      stamp: "",
-      title: "Mascu",
-      lines: ["Sorteo Black Friday.", "Mascu se vino a vivir con nosotros."],
-      images: ["DRsAAoPiDvX-3.jpg", "DRsAAoPiDvX-4.jpg", "DRfVckdiCQq-3.jpg", "DRsAAoPiDvX-2.jpg"]
+      id: "50003",
+      name: "50003",
+      type: "Boxy tee",
+      drop: "50003",
+      price: 27,
+      colorways: [
+        {
+          name: "Charcoal",
+          images: ["DIlode2oLMI.jpg", "DIlode2oLMI-2.jpg", "DHJISclIC7f.jpg"],
+          video: { src: "DL7bctRIjTd" },
+          tint: "#4a4a55",
+          stock: { S: 0, M: 0, L: 0, XL: 0 }
+        }
+      ]
     },
     {
-      id: "egipto",
-      stamp: "",
-      title: "Egipto",
-      lines: ["Giza. Nos llevamos la navy a ver las pirámides."],
-      images: ["DSz7F5_iDeO.jpg", "DSz7F5_iDeO-4.jpg", "DSz7F5_iDeO-2.jpg", "DSz7F5_iDeO-5.jpg"],
-      video: { src: "DSz7F5_iDeO-6", ratio: "3/4" }
-    },
-    {
-      id: "nass",
-      stamp: "06 de mayo",
-      title: "NASS Zip-Up",
-      lines: ["Exclusive new zip-up.", "Born to belive."],
-      images: ["DYUDHQyiAkA-5.jpg", "DZF4fGhCOD9.jpg", "DYUDHQyiAkA-2.jpg", "DZpqpVXiM4U-3.jpg", "DZF4fGhCOD9-3.jpg", "DYUDHQyiAkA-4.jpg"],
-      video: { src: "DYUDJ-aR84h", ratio: "16/9", start: 30 }
-    },
-    {
-      id: "popup",
-      stamp: "12 de junio · 19:00",
-      title: "Pop Up",
-      lines: ["Pop up en Tierra y Fuego, Parque Macanaz.", "Junto a las mejores marcas de Zaragoza."],
-      images: ["DZQHwcjCDXU.jpg", "DZQHwcjCDXU-2.jpg"]
-    },
-    {
-      id: "summer",
-      stamp: "",
-      title: "Actuamos primero",
-      lines: ["Summer favs. Actuamos primero, pensamos después, nos lamentamos: nunca."],
-      images: ["DaAwdtOCP5l.jpg", "DaAwdtOCP5l-2.jpg", "DaAwdtOCP5l-3.jpg", "Dbdkoc_CCcC.jpg", "Dbdkoc_CCcC-3.jpg"]
+      id: "cd-la-almozara",
+      name: "CD La Almozara",
+      type: "Equipación · Nassville Sport",
+      drop: "almozara",
+      price: 25,
+      colorways: [
+        {
+          name: "Navy",
+          images: ["DRCKPUsiIOW-2.jpg", "DRCKPUsiIOW-3.jpg", "DRCKPUsiIOW-4.jpg"],
+          video: { src: "DQ6aekxiN1R" },
+          tint: "#1e5bd6",
+          stock: { S: 0, M: 0, L: 0, XL: 0 }
+        }
+      ]
     }
   ],
 
   /*
-   * Chat del grupo "nassville drops".
-   * IMPORTANTE: las personas, mensajes, horas y reacciones de la comunidad son
-   * DE EJEMPLO. Sustituirlos por reales (con permiso) o ajustarlos antes de publicar.
+   * Fuera del catálogo (registro interno, no se muestra):
+   * - NASS Hoodie (washed grey): el cliente confirma que no la tiene.
+   * - Mascu: no es una prenda. Es un personaje de la marca y vive en el drop 04.
    */
-  chat: {
-    name: "nassville drops",
-    members: "nassville, Lucía, Marcos, Irene y 1.247 más",
-    pinned: { drop: "losing-interest", text: "Nuevo drop: Losing Interest. Ya disponible en la tienda." },
-    users: {
-      lucia: { name: "Lucía", color: "#f0a3c4" },
-      marcos: { name: "Marcos", color: "#7fd6b8" },
-      irene: { name: "Irene", color: "#f5c27a" },
-      dani: { name: "Dani", color: "#9fb4ff" },
-      hugo: { name: "Hugo", color: "#c9a6ff" },
-      paula: { name: "Paula", color: "#8fd0f0" }
-    },
-    /* por drop: hora de nassville, reacciones a su mensaje y respuestas.
-       quote: true = cita el último mensaje de nassville del drop; quote: 0, 1… = cita esa frase;
-       reply: "usuario" = nassville responde citando a esa persona. */
-    drops: {
-      "50003": {
-        time: "20:30", reactions: [["🔥", 18], ["🙌", 6]],
-        replies: [
-          { user: "lucia", time: "20:32", quote: true, text: "ese 50003 en gris es una locura" },
-          { from: "nassville", time: "20:35", reply: "lucia", text: "Gracias Lucía 🖤 boxy y 195 GSM, pensada para durar" }
-        ]
-      },
-      "toppings": {
-        time: "19:00", reactions: [["🍋", 11], ["🔥", 9]],
-        replies: [
-          { user: "marcos", time: "19:04", quote: true, text: "¿la Toppings queda en M?" },
-          { from: "nassville", time: "19:06", reply: "marcos", text: "Queda en M, corre 🏃" }
-        ]
-      },
-      "losing-interest": {
-        time: "22:05", reactions: [["🔥", 54], ["😭", 21], ["🖤", 17]],
-        replies: [
-          { user: "irene", time: "22:06", quote: 0, text: "me vas a matar tú a mí 😭 la navy es preciosa" },
-          { user: "dani", time: "22:07", text: "¿el bordado va delante?" },
-          { from: "nassville", time: "22:09", reply: "dani", text: "Sí 🙌 bordado delante y serigrafía gigante detrás" }
-        ]
-      },
-      "almozara": {
-        time: "18:15", reactions: [["⚽", 23], ["💙", 12]],
-        replies: [
-          { user: "hugo", time: "18:20", text: "por fin una equipación del barrio" }
-        ]
-      },
-      "mascu": {
-        time: "21:00", reactions: [["🧸", 15], ["😍", 9]],
-        replies: [
-          { user: "paula", time: "21:12", quote: true, text: "me quedé sin Mascu 😭" },
-          { from: "nassville", time: "21:15", reply: "paula", text: "Se fue volando 🫡 avisaremos si vuelve" }
-        ]
-      },
-      "egipto": {
-        time: "17:40", reactions: [["🐪", 19], ["😂", 14]],
-        replies: [
-          { user: "lucia", time: "17:42", text: "¿esto es real? 😂" }
-        ]
-      },
-      "nass": {
-        time: "20:00", reactions: [["🔥", 31], ["🤎", 13]],
-        replies: [
-          { user: "marcos", time: "20:01", quote: true, text: "el zip marrón 🔥🔥" },
-          { user: "irene", time: "20:03", text: "yo voy a por la olive" }
-        ]
-      },
-      "popup": {
-        time: "12:00", reactions: [["📍", 8], ["🙌", 11]],
-        replies: [
-          { user: "dani", time: "12:10", text: "allí estaremos" }
-        ]
-      },
-      "summer": {
-        time: "13:30", reactions: [["🤝", 16]],
-        replies: [
-          { user: "irene", time: "13:31", quote: true, text: "nunca 🤝" }
-        ]
-      }
-    },
-    autoReply: "¡Te leemos! 🙌 Para enterarte del próximo drop antes que nadie, deja tu email aquí abajo."
-  },
 
-  /* Vídeos redondos (notas de vídeo) y películas */
+  /*
+   * Drops, del primero (01) al último. Lista y orden del cliente.
+   * date, story, inspiration y concept: null hasta que el cliente los envíe.
+   * La web solo pinta lo que tiene valor; nada de textos de relleno.
+   */
+  drops: [
+    { id: "50003", title: "50003", date: null, story: null, inspiration: null, concept: null, product: "50003",
+      images: ["DGqSayZImc2.jpg", "DIlode2oLMI.jpg", "DLfqKT4ILU7.jpg", "DGqSayZImc2-2.jpg", "DIlode2oLMI-2.jpg"],
+      video: { src: "DL7bctRIjTd" } },
+    { id: "toppings", title: "Toppings", date: null, story: null, inspiration: null, concept: null, product: "toppings-sprite",
+      images: ["DNJDF6FIfKv-2.jpg", "DNBLCdfoB7N.jpg", "DLfqI2MoGwb-3.jpg", "DNJDF6FIfKv-3.jpg", "DLfqI2MoGwb-4.jpg"],
+      video: { src: "DNBLGHuIDVZ" } },
+    { id: "almozara", title: "CD La Almozara", date: null, story: null, inspiration: null, concept: null, product: "cd-la-almozara",
+      images: ["DRCKPUsiIOW-2.jpg", "DRCKPUsiIOW.jpg", "DRCKPUsiIOW-3.jpg", "DRCKPUsiIOW-4.jpg"],
+      video: { src: "DQ6aekxiN1R" } },
+    { id: "mascu", title: "Mascu", kicker: "Personaje nassville", date: null, story: null, inspiration: null, concept: null, product: null,
+      images: ["DRsAAoPiDvX-4.jpg", "DRsAAoPiDvX-3.jpg", "DRfVckdiCQq-3.jpg", "DRsAAoPiDvX-2.jpg"],
+      video: { src: "DXjCCKQiGWc" } },
+    { id: "egipto", title: "Egipto", date: null, story: null, inspiration: null, concept: null, product: null,
+      images: ["DSz7F5_iDeO.jpg", "DSz7F5_iDeO-4.jpg", "DSz7F5_iDeO-2.jpg", "DSz7F5_iDeO-5.jpg"],
+      video: { src: "DSz7F5_iDeO-6" } },
+    { id: "actuamos-primero", title: "Actuamos primero", date: null, story: null, inspiration: null, concept: null, product: null,
+      images: ["DaAwdtOCP5l.jpg", "DaAwdtOCP5l-2.jpg", "Dbdkoc_CCcC.jpg", "DaAwdtOCP5l-3.jpg", "Dbdkoc_CCcC-3.jpg"],
+      video: null },
+    { id: "works-on-zip-up", title: "Works On Zip Up", date: null, story: null, inspiration: null, concept: null, product: "works-on-zip-up",
+      images: ["DYUDHQyiAkA-5.jpg", "DZF4fGhCOD9.jpg", "DYUDHQyiAkA-2.jpg", "DZpqpVXiM4U-3.jpg", "DYUDHQyiAkA-4.jpg"],
+      video: { src: "DYUDJ-aR84h" } },
+    { id: "brazil-england", title: "Brazil & England", kicker: "Nassville Sport", featured: true, date: null, story: null, inspiration: null, concept: null, product: "brazil-england",
+      images: ["BE-03.jpg", "BE-09.jpg", "BE-07.jpg", "BE-13.jpg", "BE-01.jpg", "BE-10.jpg", "BE-02.jpg", "BE-12.jpg"],
+      video: null }                                 // vídeo del drop: pendiente del cliente, si existe
+  ],
+
+  /* Vídeos de la marca (notas redondas y películas), dentro de About Us */
   notes: ["DSz7F5_iDeO-3", "DQ_jUEKCJ6J-8", "DXjCNpUiHGI-2", "DSSpv1FCEN-", "DK2M5QNoEAw", "DSz7F5_iDeO-6"],
   films: [
     { src: "Dc6hz_ooqou", title: "Losing Interest", note: "Película de campaña" },
-        { src: "DdL5jSjIFfg", title: "End of season", note: "Thank you" },
+    { src: "DdL5jSjIFfg", title: "End of season", note: "Thank you" },
     { src: "DQ6aekxiN1R", title: "No, yo no puedo", note: "Corto · Almozara y Losing Interest" }
   ],
 
   social: {
     instagram: "https://www.instagram.com/nassville.inc/",
     handle: "@nassville.inc",
-    web: "nassville.com",
+    web: "nassville.store",
     feed: ["DQ6aqPhCNO7-2.jpg", "DZF4fGhCOD9-2.jpg", "DSz7F5_iDeO-4.jpg", "DNBLCdfoB7N-3.jpg", "DQ_jUEKCJ6J.jpg", "DYUDHm_CC5l-3.jpg", "DRJ8EnBiPA-.jpg", "Dbdkoc_CCcC-5.jpg", "DQ6awDBiDKX-5.jpg"]
   }
 };

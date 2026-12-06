@@ -1,4 +1,4 @@
-/* nassville® v1 — interacción de la página (sin dependencias). */
+/* nassville® v2 — interacción de la web (sin dependencias). */
 (function () {
   "use strict";
 
@@ -31,7 +31,7 @@
     return node;
   }
 
-  var euro = function (n) { return n.toLocaleString("es-ES") + " €"; };
+  var euro = function (n) { return n.toLocaleString("es-ES", n % 1 ? { minimumFractionDigits: 2, maximumFractionDigits: 2 } : {}) + " €"; };
 
   var ICON = {
     play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5Z"/></svg>',
@@ -102,336 +102,12 @@
     var limit = window.innerHeight * 0.9;
     var below = nodes.filter(function (n) { return n.getBoundingClientRect().top >= limit; });
     below.forEach(function (n) {
-      if (n.classList.contains("chat__drop")) $$(".reveal", n).forEach(function (c) { c.classList.add("is-pending"); });
-      else n.classList.add("is-pending");
+      n.classList.add("is-pending");
       revealObserver.observe(n);
     });
   }
   function arrive(node) {
-    // Un drop del chat: separador, y por cada persona "escribiendo…" y sus mensajes
-    if (node.classList.contains("chat__drop")) { playDrop(node); return; }
     node.classList.remove("is-pending");
-  }
-
-  /* ---------- El hilo: grupo de chat "nassville drops" ---------- */
-  var C = D.chat;
-  var NASS_USER = { name: "nassville", color: "#7d9dff", brand: true };
-  var CHECKS = '<svg class="msg__checks" viewBox="0 0 18 12" aria-label="Leído"><path d="M1 6.5 4.5 10 11 2.5M7.5 10l.5.5L16.5 2.5"/></svg>';
-
-  function userOf(id) { return id === "nassville" ? NASS_USER : C.users[id]; }
-
-  function avatar(user) {
-    if (user.brand) return el("span", { class: "msg__avatar msg__avatar--brand", "data-logo": "emblem", "aria-hidden": "true" });
-    return el("span", { class: "msg__avatar", style: "--who:" + user.color, "aria-hidden": "true", text: user.name.charAt(0) });
-  }
-
-  function meta(time, own) {
-    return el("span", { class: "msg__meta", html: time + (own ? CHECKS : "") });
-  }
-
-  // Una fila de mensaje: avatar (solo en el primero de cada tanda) + burbuja
-  function row(user, first, bubbleChildren, opts) {
-    opts = opts || {};
-    var r = el("div", { class: "msg reveal" + (first ? " msg--first" : "") + (user.brand ? " msg--brand" : "") + (opts.cls ? " " + opts.cls : "") });
-    r.appendChild(first ? avatar(user) : el("span", { class: "msg__avatar msg__avatar--gap", "aria-hidden": "true" }));
-    var b = el("div", { class: "msg__bubble" + (opts.media ? " msg__bubble--media" : "") });
-    if (first) b.appendChild(el("span", { class: "msg__name", style: "--who:" + user.color, html: user.name + (user.brand ? ' <i class="msg__admin">admin</i>' : "") }));
-    bubbleChildren.forEach(function (c) { if (c) b.appendChild(c); });
-    r.appendChild(b);
-    if (opts.reactions) {
-      var re = el("span", { class: "msg__reactions", "aria-label": "Reacciones" });
-      opts.reactions.forEach(function (x) { re.appendChild(el("span", { text: x[0] + " " + x[1] })); });
-      b.appendChild(re);
-      r.classList.add("has-reactions");
-    }
-    return r;
-  }
-
-  function quoteBox(user, text) {
-    return el("span", { class: "msg__quote", style: "--who:" + user.color }, [
-      el("strong", { text: user.name }),
-      el("span", { text: text })
-    ]);
-  }
-
-  function typingRow(user) {
-    var r = el("div", { class: "msg msg--first msg--typing", "aria-hidden": "true", hidden: "" });
-    r.appendChild(avatar(user));
-    r.appendChild(el("div", { class: "msg__bubble" }, [el("span", { class: "typing typing--chat", html: "<i></i><i></i><i></i>" })]));
-    r.dataset.who = user.name;
-    return r;
-  }
-
-  // Álbum de fotos estilo WhatsApp: 2×2 con "+N"
-  function album(drop) {
-    var shown = drop.images.slice(0, 4);
-    var extra = drop.images.length - shown.length;
-    var grid = el("div", { class: "msg__album msg__album--" + shown.length });
-    whenNear(grid, function () { wake(grid); }, chatBody());
-    shown.forEach(function (src, i) {
-      var tile = el("button", { class: "msg__photo", type: "button", "aria-label": "Ver foto " + (i + 1) + " de " + drop.title });
-      tile.appendChild(el("img", { "data-src": thumb(src), alt: "", decoding: "async" }));
-      if (i === shown.length - 1 && extra > 0) tile.appendChild(el("span", { class: "msg__more", text: "+" + extra }));
-      tile.addEventListener("click", function () { openViewer(drop.images, i, drop.title); });
-      grid.appendChild(tile);
-    });
-    return grid;
-  }
-
-  function videoMsg(drop) {
-    var vb = el("button", { class: "msg__video", type: "button", "aria-label": "Reproducir vídeo de " + drop.title, style: "aspect-ratio:" + drop.video.ratio });
-    var v = el("video", { muted: "", loop: "", playsinline: "", preload: "none", "data-poster": VID + drop.video.src + ".jpg", "data-src": VID + drop.video.src + "-sm.mp4" + (drop.video.start ? "#t=" + drop.video.start : "") });
-    whenNear(vb, function () { wake(vb); }, chatBody());
-    v.muted = true;
-    if (drop.video.start) {
-      // vuelve al inicio elegido en cada vuelta, no al primer fotograma
-      v.loop = false;
-      v.addEventListener("ended", function () { v.currentTime = drop.video.start; v.play(); });
-    }
-    vb.appendChild(v);
-    vb.appendChild(el("span", { class: "msg__play", html: ICON.play }));
-    vb.addEventListener("click", function () { openPlayer(VID + drop.video.src + ".mp4", VID + drop.video.src + ".jpg"); });
-    autoplayInView(v);
-    return vb;
-  }
-
-  // Vista previa de enlace a la prenda (del hilo a la tienda)
-  function linkPreview(p) {
-    var st = productState(p);
-    var href = st === "out" ? "#archivo-title" : "#product-" + p.id;
-    var a = el("a", { class: "msg__link" + (st === "out" ? " is-out" : ""), href: href }, [
-      el("img", { "data-src": thumb(p.colorways[0].images[0]), alt: "" }),
-      el("span", { class: "msg__link-text" }, [
-        el("strong", { text: p.name + " · " + p.type }),
-        el("span", { text: st === "out" ? "Agotado · en el archivo" : euro(p.price) + " · " + TAG[st] }),
-        el("small", { text: "nassville.com/tienda" })
-      ])
-    ]);
-    whenNear(a, function () { wake(a); }, chatBody());
-    if (st !== "out") a.addEventListener("click", function () {
-      var card = document.getElementById("product-" + p.id);
-      if (!card) return;
-      card.classList.remove("is-target"); void card.offsetWidth; card.classList.add("is-target");
-    });
-    return a;
-  }
-
-  function renderThread() {
-    var body = $("[data-thread]");
-    if (!body) return;
-    $("[data-chat-name]").textContent = C.name;
-    $("[data-chat-status]").textContent = C.members;
-    var pin = $("[data-chat-pinned]");
-    pin.href = "#drop-" + C.pinned.drop;
-    $("[data-chat-pinned-text]").textContent = C.pinned.text;
-
-    body.appendChild(el("p", { class: "chat__notice", text: "Conversación de ejemplo: las personas y respuestas de la comunidad se sustituirán por reales." }));
-
-    D.drops.forEach(function (drop) {
-      var info = C.drops[drop.id] || { time: "", replies: [] };
-      var block = el("div", { class: "chat__drop" + (drop.lead ? " chat__drop--lead" : ""), id: "drop-" + drop.id, "data-drop": "" });
-      block.appendChild(el("div", { class: "chat__sep reveal" }, [
-        el("span", { html: "<strong>" + drop.title + "</strong>" + (drop.stamp ? " · " + drop.stamp : "") })
-      ]));
-
-      // Tanda 1: nassville publica el drop
-      var t1 = [typingRow(NASS_USER)];
-      drop.lines.forEach(function (line, i) {
-        t1.push(row(NASS_USER, i === 0, [el("p", { text: line }), meta(info.time, false)]));
-      });
-      t1.push(row(NASS_USER, false, [album(drop), meta(info.time, false)], { media: true, reactions: info.reactions }));
-      if (drop.video) t1.push(row(NASS_USER, false, [videoMsg(drop), meta(info.time, false)], { media: true }));
-      D.products.filter(function (p) { return p.drop === drop.id; }).forEach(function (p) {
-        t1.push(row(NASS_USER, false, [linkPreview(p), meta(info.time, false)], { cls: "msg--link" }));
-      });
-      var batches = [t1];
-
-      // Respuestas: cada cambio de persona es una tanda con su "escribiendo…"
-      var prev = "nassville";
-      (info.replies || []).forEach(function (r) {
-        var who = r.from || r.user;
-        var user = userOf(who);
-        var parts = [];
-        // quote: true cita el último mensaje de nassville; un número, esa frase concreta
-        if (r.quote !== undefined && r.quote !== false) parts.push(quoteBox(NASS_USER, drop.lines[r.quote === true ? drop.lines.length - 1 : r.quote]));
-        if (r.reply) {
-          var quoted = (info.replies || []).filter(function (x) { return x.user === r.reply; })[0];
-          if (quoted) parts.push(quoteBox(userOf(r.reply), quoted.text));
-        }
-        parts.push(el("p", { text: r.text }));
-        parts.push(meta(r.time, false));
-        if (who !== prev) batches.push([typingRow(user)]);
-        batches[batches.length - 1].push(row(user, who !== prev, parts));
-        prev = who;
-      });
-
-      batches.forEach(function (b, i) {
-        var g = el("div", { class: "chat__batch", "data-batch": i });
-        b.forEach(function (n) { g.appendChild(n); });
-        block.appendChild(g);
-      });
-      body.appendChild(block);
-    });
-    paintLogos();
-  }
-
-  // Llegada de un drop: separador, y por cada tanda "escribiendo…" y sus mensajes
-  var statusTimer = null;
-  function setStatus(text, typing) {
-    var s = $("[data-chat-status]");
-    s.textContent = text;
-    s.classList.toggle("is-typing", !!typing);
-  }
-  // las teclas suenan solo cuando los puntitos se ven de verdad en pantalla
-  // (al bajar rápido en el móvil la pantalla va con retraso): se espera a que
-  // la fila esté visible y pintada, y suena solo el tiempo que le queda
-  function typingSound(row, ms, force) {
-    if (!window.Sfx || !("IntersectionObserver" in window)) return;
-    var end = performance.now() + ms;
-    var io = new IntersectionObserver(function (list) {
-      if (!list[list.length - 1].isIntersecting) return;
-      io.disconnect();
-      requestAnimationFrame(function () { requestAnimationFrame(function () {
-        var left = end - performance.now();
-        if (row.hidden || !row.isConnected || left < 250) return;
-        sfx("typing", { ms: left, force: force });
-      }); });
-    }, { threshold: 0.9 });
-    io.observe(row);
-    setTimeout(function () { io.disconnect(); }, ms);
-  }
-  function playDrop(block) {
-    var sep = $(".chat__sep", block);
-    if (sep) sep.classList.remove("is-pending");
-    var batches = $$(".chat__batch", block);
-    var i = 0;
-    function next() {
-      if (i >= batches.length) { setStatus(C.members, false); return; }
-      var b = batches[i++];
-      var typing = $(".msg--typing", b);
-      var msgs = $$(".msg.reveal", b);
-      if (typing) {
-        typing.hidden = false;
-        setStatus(typing.dataset.who + " está escribiendo…", true);
-        typingSound(typing, 700);
-      }
-      setTimeout(function () {
-        if (typing) typing.hidden = true;
-        msgs.forEach(function (m, k) {
-          m.style.setProperty("--d", Math.min(k * 90, 540) + "ms");
-          m.classList.remove("is-pending");
-        });
-        setTimeout(next, Math.min(msgs.length * 90, 540) + 250);
-      }, typing ? 700 : 0);
-    }
-    next();
-  }
-
-  /* ---------- Ventana del chat: scroll interno ---------- */
-  function chatBody() { return $("[data-thread]"); }
-  function scrollChatTo(top) {
-    chatBody().scrollTo({ top: top, behavior: reduceMotion ? "auto" : "smooth" });
-  }
-  function scrollChatToBottom() { scrollChatTo(chatBody().scrollHeight); }
-
-  function setupChatWindow() {
-    var body = chatBody();
-    if (!body) return;
-    var down = $("[data-chat-down]");
-    var chat = $(".chat");
-    var onScroll = function () {
-      var fromBottom = body.scrollHeight - body.scrollTop - body.clientHeight;
-      down.classList.toggle("is-on", fromBottom > 240);
-    };
-    body.addEventListener("scroll", onScroll, { passive: true });
-    onScroll();
-    down.addEventListener("click", scrollChatToBottom);
-
-    // ir a un drop dentro de la pantalla, sin saltar la página
-    function goToDrop(id) {
-      var target = document.getElementById("drop-" + id);
-      if (!target) return;
-      // la página solo se mueve si la pantalla del chat no está a la vista
-      // (en ordenador la tablet puede ser más alta que la ventana)
-      var r = chat.getBoundingClientRect();
-      var barH = 64;
-      if (r.top < barH - 40 || r.top > window.innerHeight * 0.6) {
-        window.scrollTo({ top: r.top + window.scrollY - barH - 16, behavior: reduceMotion ? "auto" : "smooth" });
-      }
-      // posición del drop dentro de la ventana (no respecto a la página)
-      scrollChatTo(target.getBoundingClientRect().top - body.getBoundingClientRect().top + body.scrollTop - 8);
-    }
-    $("[data-chat-pinned]").addEventListener("click", function (e) { e.preventDefault(); goToDrop(C.pinned.drop); });
-
-    // índice de drops junto a la tablet (ordenador)
-    var index = $("[data-drop-index]");
-    if (index) {
-      var links = D.drops.map(function (drop) {
-        var b = el("button", { class: "drop-link" + (drop.lead ? " is-lead" : ""), type: "button", "data-drop": drop.id }, [
-          el("img", { src: thumb(drop.images[0]), alt: "", loading: "lazy" }),
-          el("span", null, [
-            el("strong", { text: drop.title }),
-            el("small", { text: drop.lead ? "Nuevo drop" + (drop.stamp ? " · " + drop.stamp : "") : (drop.stamp || "Ver en el hilo") })
-          ])
-        ]);
-        b.addEventListener("click", function () { goToDrop(drop.id); });
-        index.appendChild(el("li", null, [b]));
-        return b;
-      });
-      // marca el drop que se está leyendo
-      var blocks = $$(".chat__drop", body);
-      var markCurrent = function () {
-        var top = body.getBoundingClientRect().top + 80;
-        var current = blocks[0];
-        blocks.forEach(function (b) { if (b.getBoundingClientRect().top <= top) current = b; });
-        links.forEach(function (l) { l.setAttribute("aria-current", current && current.id === "drop-" + l.dataset.drop ? "true" : "false"); });
-      };
-      body.addEventListener("scroll", markCurrent, { passive: true });
-      markCurrent();
-    }
-  }
-
-  /* ---------- Barra de escribir del chat ---------- */
-  function setupChatComposer() {
-    var form = $("[data-chat-composer]");
-    if (!form) return;
-    var input = $("input", form);
-    var log = $("[data-thread]");
-    form.addEventListener("submit", function (e) {
-      e.preventDefault();
-      var text = input.value.trim();
-      if (!text) { input.focus(); return; }
-      input.value = "";
-      var now = new Date();
-      var hh = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
-      var mine = el("div", { class: "msg msg--own" }, [
-        el("div", { class: "msg__bubble" }, [el("p", { text: text }), meta(hh, true)])
-      ]);
-      log.appendChild(mine);
-      scrollChatToBottom();
-      sfx("send");
-      var typing = typingRow(NASS_USER);
-      setTimeout(function () {
-        $(".msg__checks", mine).classList.add("is-read");
-        typing.hidden = false;
-        log.appendChild(typing);
-        setStatus("nassville está escribiendo…", true);
-        typingSound(typing, 1100, true);
-        scrollChatToBottom();
-      }, 600);
-      setTimeout(function () {
-        typing.remove();
-        setStatus(C.members, false);
-        var go = el("a", { class: "btn btn--primary msg__cta", href: "#email", text: "Dejar mi email" });
-        go.addEventListener("click", function () { setTimeout(function () { $("#email").focus({ preventScroll: true }); }, 500); });
-        var reply = row(NASS_USER, true, [el("p", { text: C.autoReply }), go, meta(hh, false)]);
-        reply.classList.remove("reveal");
-        log.appendChild(reply);
-        sfx("receive");
-        paintLogos();
-        scrollChatToBottom();
-      }, 1700);
-    });
   }
 
   /* ---------- Vídeos: cargar y reproducir solo cuando se ven ----------
@@ -464,22 +140,25 @@
   // la bolsa vive en js/bag-store.js (compartida con carrito.html)
   var Bag = window.NassBag;
 
+  // stock por talla: número = unidades reales, 0 = agotada, null = sin confirmar
   function stockState(stock) {
-    var vals = Object.keys(stock).map(function (k) { return stock[k]; });
-    var total = vals.reduce(function (a, b) { return a + b; }, 0);
-    if (total === 0) return "out";
+    var total = 0, ask = false;
+    Object.keys(stock).forEach(function (k) {
+      var n = stock[k];
+      if (n === null || n === undefined) ask = true; else total += n;
+    });
+    if (total === 0) return ask ? "ask" : "out";
     if (total <= 8) return "low";
     return "in";
   }
   function productState(p) {
     var states = p.colorways.map(function (c) { return stockState(c.stock); });
-    if (states.every(function (s) { return s === "out"; })) return "out";
     if (states.indexOf("in") > -1) return "in";
     if (states.indexOf("low") > -1) return "low";
+    if (states.indexOf("ask") > -1) return "ask";
     return "out";
   }
 
-  var TAG = { in: "Disponible", low: "Últimas unidades", out: "Agotado" };
 
   /* ---------- Movimiento compartido: texto que cambia, marca de talla, vuelo a la bolsa ---------- */
   var ENTER = "cubic-bezier(0.22, 1, 0.36, 1)";
@@ -713,62 +392,113 @@
     if (first) first.focus({ preventScroll: true });
   }
 
-  // Marca del filtro activo que se desliza entre botones
-  function chipsPill(bar) {
-    var pill = el("span", { class: "chips__pill no-anim", "aria-hidden": "true" });
-    bar.insertBefore(pill, bar.firstChild);
-    function move(instant) {
-      var active = $(".chip.is-active", bar);
-      if (!active) return;
-      pill.classList.toggle("no-anim", !!instant || reduceMotion);
-      pill.style.width = active.offsetWidth + "px";
-      pill.style.height = active.offsetHeight + "px";
-      pill.style.transform = "translate(" + (active.offsetLeft - pill.offsetLeft) + "px, " + (active.offsetTop - pill.offsetTop) + "px)";
-      void pill.offsetWidth;
-      pill.classList.remove("no-anim");
-    }
-    window.addEventListener("resize", function () { move(true); });
-    requestAnimationFrame(function () { move(true); });
-    return move;
+  /* ---------- Tienda v2 (propuesta A1 «Escaparate») ----------
+     El último lanzamiento ocupa una fila entera; el resto de la colección,
+     disponible o agotada, va mezclada en la misma rejilla y al mismo tamaño.
+     Lo agotado lleva el sello de tinta. Sin filtros. Cada tarjeta lleva a la
+     ficha de la prenda (producto.html?id=…). */
+  function productUrl(p, ci) { return "producto.html?id=" + encodeURIComponent(p.id) + (ci ? "&color=" + ci : ""); }
+  function productById(id) { return D.products.filter(function (p) { return p.id === id; })[0] || null; }
+  function dropById(id) { return D.drops.filter(function (d) { return d.id === id; })[0] || null; }
+  // el color que se enseña primero: el primero que se puede comprar
+  function firstColor(p) {
+    var i = p.colorways.findIndex(function (c) { var s = stockState(c.stock); return s === "in" || s === "low"; });
+    if (i < 0) i = p.colorways.findIndex(function (c) { return stockState(c.stock) === "ask"; });
+    return i < 0 ? 0 : i;
+  }
+  // estado de cada talla sumando todos los colores de la prenda
+  function sizeSummary(p) {
+    return Object.keys(p.colorways[0].stock).map(function (k) {
+      var vals = p.colorways.map(function (c) { return c.stock[k]; });
+      var s = vals.some(function (n) { return n > 0; }) ? "in" : vals.some(function (n) { return n === null; }) ? "ask" : "out";
+      return { size: k, state: s };
+    });
+  }
+  function sizesRow(p) {
+    var sum = sizeSummary(p);
+    var said = { in: [], ask: [], out: [] };
+    sum.forEach(function (s) { said[s.state].push(s.size); });
+    var label = "Tallas: " + [
+      said.in.length ? said.in.join(", ") + " disponibles" : "",
+      said.ask.length ? said.ask.join(", ") + " a consultar" : "",
+      said.out.length ? said.out.join(", ") + " agotadas" : ""
+    ].filter(Boolean).join("; ");
+    return el("span", { class: "card__sizes", role: "img", "aria-label": label }, sum.map(function (s) {
+      return s.state === "out" ? el("s", { text: s.size }) : el("span", { class: s.state === "ask" ? "is-ask" : null, text: s.size });
+    }));
+  }
+  function cardImg(src, alt, eager) {
+    return el("img", { src: photo(src), srcset: thumb(src) + " 480w, " + photo(src) + " 1120w", sizes: "(max-width: 720px) 50vw, 32vw", alt: alt || "", loading: eager ? "eager" : "lazy", decoding: "async" });
+  }
+
+  function shopCard(p) {
+    var st = productState(p), ci = firstColor(p), c = p.colorways[ci];
+    var media = el("span", { class: "card__media" }, [cardImg(c.images[0], p.name + ", " + p.type)]);
+    // en ordenador, al pasar el ratón se ve la segunda foto
+    if (c.images[1]) media.appendChild(el("span", { class: "card__alt", "aria-hidden": "true" }, [cardImg(c.images[1])]));
+    var flag = st === "low" ? "Últimas unidades" : st === "ask" ? "Consultar tallas" : null;
+    if (flag) media.appendChild(el("span", { class: "card__flag", text: flag }));
+    if (st === "out") media.appendChild(el("span", { class: "sold-stamp", "aria-hidden": "true", text: "Agotado" }));
+    var colors = p.colorways.length > 1 ? " · " + p.colorways.length + " colores" : "";
+    var link = el("a", { class: "card__link", href: productUrl(p, ci) }, [
+      media,
+      el("span", { class: "card__row" }, [
+        el("span", { class: "card__id" }, [
+          el("h3", { class: "card__name", text: p.name }),
+          el("span", { class: "card__type", text: p.type + colors })
+        ]),
+        el("span", { class: "card__price", text: euro(p.price) })
+      ]),
+      el("span", { class: "card__foot" }, [
+        sizesRow(p),
+        st === "out" ? el("span", { class: "card__state", text: "Agotado" }) : null
+      ])
+    ]);
+    return el("li", { class: "card reveal" + (st === "out" ? " is-out" : ""), id: "product-" + p.id }, [link]);
+  }
+
+  // la fila del último lanzamiento: dos fotos y el panel perla
+  function leadCard(p) {
+    var ci = firstColor(p);
+    var pics = p.colorways.length > 1
+      ? p.colorways.map(function (c) { return c.images[0]; }).slice(0, 2)
+      : p.colorways[ci].images.slice(0, 2);
+    var parts = p.name.split(" & ");
+    var title = el("h3", { class: "lead__name" });
+    parts.forEach(function (t, i) {
+      title.appendChild(document.createTextNode(t + (i < parts.length - 1 ? " &" : "")));
+      if (i < parts.length - 1) title.appendChild(el("br"));
+    });
+    var chips = p.colorways.length > 1 ? el("span", { class: "lead__cw", role: "group", "aria-label": "Colores" }, p.colorways.map(function (c, i) {
+      var out = stockState(c.stock) === "out";
+      return el("a", { href: productUrl(p, i), class: out ? "is-out" : null, text: c.name + (out ? " · agotado" : "") });
+    })) : null;
+    var drop = p.drop ? dropById(p.drop) : null;
+    return el("li", { class: "lead reveal", id: "product-" + p.id }, [
+      el("a", { class: "lead__media", href: productUrl(p, ci), tabindex: "-1", "aria-hidden": "true" }, pics.map(function (src, i) { return cardImg(src, "", i === 0); })),
+      el("div", { class: "lead__body" }, [
+        el("p", { class: "lead__kick", text: "Último lanzamiento" }),
+        title,
+        el("p", { class: "lead__type", text: p.type }),
+        chips,
+        el("p", { class: "lead__price", text: euro(p.price) }),
+        sizesRow(p),
+        el("a", { class: "btn lead__cta", href: productUrl(p, ci), text: "Ver y elegir talla" }),
+        drop ? el("a", { class: "lead__drop", href: "#drop-" + drop.id, text: "La historia del drop →" }) : null
+      ])
+    ]);
   }
 
   function renderShop() {
     var grid = $("[data-products]");
-    var archive = $("[data-archive]");
     if (!grid) return;
+    var lead = D.products.filter(function (p) { return p.isNew; })[0];
+    if (lead) grid.appendChild(leadCard(lead));
+    D.products.forEach(function (p) { if (p !== lead) grid.appendChild(shopCard(p)); });
 
-    D.products.forEach(function (p, idx) {
-      if (productState(p) === "out") return; // todo agotado: va al archivo
-      grid.appendChild(productCard(p, idx === 0));
-    });
-
-    // agotado: cada color agotado es una tarjeta; el sello se estampa al verla
-    var stampIndex = 0;
-    D.products.forEach(function (p) {
-      p.colorways.forEach(function (c, ci) {
-        if (stockState(c.stock) !== "out") return;
-        var card = el("button", { class: "soldcard", type: "button", "aria-label": "Ver " + p.name + " " + c.name + ", agotado", style: "--d:" + (stampIndex++ % 4) * 160 + "ms" }, [
-          el("span", { class: "soldcard__media" }, [
-            el("img", { src: photo(c.images[0]), alt: "", loading: "lazy" }),
-            el("span", { class: "sold-stamp", "aria-hidden": "true", text: "Agotado" })
-          ]),
-          el("span", { class: "soldcard__body" }, [
-            el("strong", { text: p.name }),
-            el("span", { text: p.type + " · " + c.name }),
-            el("s", { text: euro(p.price) })
-          ])
-        ]);
-        // como en la tienda: al cerrar, la tarjeta se queda en la foto que se miraba
-        card.addEventListener("click", function () {
-          openProductViewer(p, ci, card._i || 0, $("img", card), function (i) {
-            var im = $("img", card);
-            if (card._i !== i && c.images[i]) { im.src = photo(c.images[i]); card._i = i; }
-            return im;
-          });
-        });
-        archive.appendChild(el("li", null, [card]));
-      });
-    });
+    // el sello «Agotado» cae y se estampa la primera vez que se ve la tarjeta
+    var sold = $$(".card.is-out", grid);
+    sold.forEach(function (c, i) { c.style.setProperty("--d", (i % 3) * 160 + "ms"); });
     if ("IntersectionObserver" in window && !reduceMotion) {
       var stampObs = new IntersectionObserver(function (entries) {
         var k = 0;
@@ -776,245 +506,14 @@
           if (!e.isIntersecting) return;
           stampObs.unobserve(e.target);
           e.target.classList.add("is-stamped");
-          // el golpe suena cuando el sello toca el papel (55 % de su caída);
-          // en una tanda, cada sello un poco más suave que el anterior
           var d = parseFloat(e.target.style.getPropertyValue("--d")) || 0;
           sfx("stamp", { delay: d + 300, gain: Math.max(0.45, 1 - k++ * 0.18) });
         });
       }, { threshold: 0.55 });
-      $$(".soldcard", archive).forEach(function (c) { stampObs.observe(c); });
+      sold.forEach(function (c) { stampObs.observe(c); });
     } else {
-      $$(".soldcard", archive).forEach(function (c) { c.classList.add("is-stamped"); });
+      sold.forEach(function (c) { c.classList.add("is-stamped"); });
     }
-  }
-
-  function productCard(p, lead) {
-    var state = { color: 0, image: 0, size: null };
-    var firstAvailable = p.colorways.findIndex(function (c) { return stockState(c.stock) !== "out"; });
-    state.color = firstAvailable > -1 ? firstAvailable : 0;
-
-    var li = el("li", { class: "product reveal" + (lead ? " product--lead" : ""), id: "product-" + p.id, "data-category": p.category, "data-id": p.id });
-    var media = el("div", { class: "product__media" });
-    var tag = el("span", { class: "product__tag" });
-    var editions = el("div", { class: "editions", role: "group", "aria-label": "Fotos de " + p.name });
-    // carrusel deslizable: con el dedo, con el ratón (arrastrando) o con las flechas
-    var track = el("div", { class: "product__track", tabindex: "0", role: "button", "aria-label": "Fotos de " + p.name + ". Desliza para ver más; pulsa para ampliar" });
-    var CHEVRON_L = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
-    var CHEVRON_R = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
-    var prevBtn = el("button", { class: "product__nav product__nav--prev", type: "button", "aria-label": "Foto anterior", html: CHEVRON_L });
-    var nextBtn = el("button", { class: "product__nav product__nav--next", type: "button", "aria-label": "Foto siguiente", html: CHEVRON_R });
-    var zoomIcon = el("span", { class: "product__zoom", "aria-hidden": "true", html: '<svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>' });
-    var body = el("div", { class: "product__body" });
-
-    var top = el("div", { class: "product__top" }, [
-      el("div", null, [
-        el("h3", { class: "product__name", text: p.name }),
-        el("p", { class: "product__type", text: p.type })
-      ]),
-      el("span", { class: "product__price", text: euro(p.price) })
-    ]);
-    var dropInfo = D.drops.filter(function (d) { return d.id === p.drop; })[0];
-    body.appendChild(top);
-    if (p.desc) body.appendChild(el("p", { class: "product__desc", text: p.desc }));
-
-    var swatches = null;
-    if (p.colorways.length > 1) {
-      swatches = el("div", { class: "swatches", role: "group", "aria-label": "Color" });
-      p.colorways.forEach(function (c, i) {
-        var out = stockState(c.stock) === "out";
-        var b = el("button", { class: "swatch" + (out ? " is-out" : ""), type: "button", "aria-pressed": "false", text: c.name + (out ? " · agotado" : "") });
-        b.addEventListener("click", function () { state.color = i; state.image = 0; state.size = null; paint(); });
-        swatches.appendChild(b);
-      });
-      body.appendChild(swatches);
-    }
-
-    var sizes = el("fieldset", { class: "sizes" });
-    body.appendChild(sizes);
-    var legend = el("p", { class: "sizes__legend", html: '<i class="size__low size__low--inline" aria-hidden="true"></i> quedan pocas' });
-    body.appendChild(legend);
-
-    var foot = el("div", { class: "product__foot" });
-    var cta = el("button", { class: "btn btn--primary", type: "button" });
-    var note = el("p", { class: "product__state", "aria-live": "polite" });
-    foot.appendChild(cta);
-    foot.appendChild(note);
-    if (dropInfo) foot.appendChild(el("a", { class: "product__source", href: "#drop-" + dropInfo.id, text: "Ver el drop " + dropInfo.title + " en el hilo" }));
-    body.appendChild(foot);
-
-    media.appendChild(track);
-    media.appendChild(tag);
-    media.appendChild(zoomIcon);
-    media.appendChild(prevBtn);
-    media.appendChild(nextBtn);
-    media.appendChild(editions);
-    li.appendChild(media);
-    li.appendChild(body);
-
-    var imgs = [];
-
-    function paint() {
-      var c = p.colorways[state.color];
-      var st = stockState(c.stock);
-
-      // imágenes del carrusel
-      track.innerHTML = "";
-      imgs = c.images.map(function (src, i) {
-        var now = i === 0 || li._near;
-        var im = el("img", { src: now ? photo(src) : null, "data-src": now ? null : photo(src), alt: i === 0 ? p.name + " " + p.type + ", color " + c.name : "", loading: "lazy", decoding: "async", draggable: "false" });
-        track.appendChild(im);
-        return im;
-      });
-      track.scrollLeft = 0;
-      state.image = 0;
-      editions.innerHTML = "";
-      c.images.forEach(function (_, i) {
-        var b = el("button", { type: "button", "aria-label": "Foto " + (i + 1) });
-        b.addEventListener("click", function () { goImage(i); });
-        editions.appendChild(b);
-      });
-      var many = c.images.length > 1;
-      editions.hidden = !many;
-      prevBtn.hidden = nextBtn.hidden = !many;
-      showImage();
-
-      tag.textContent = st === "out" ? "Agotado en " + c.name : TAG[st];
-      tag.className = "product__tag" + (st === "low" ? " product__tag--low" : st === "out" ? " product__tag--out" : "");
-
-      if (swatches) $$(".swatch", swatches).forEach(function (b, i) {
-        b.classList.toggle("is-on", i === state.color);
-        b.setAttribute("aria-pressed", i === state.color ? "true" : "false");
-      });
-
-      // tallas
-      sizes.innerHTML = "";
-      sizes.appendChild(el("legend", { text: "Talla" }));
-      var name = "size-" + p.id;
-      Object.keys(c.stock).forEach(function (s) {
-        var n = c.stock[s];
-        var input = el("input", { type: "radio", name: name, value: s, disabled: n === 0 ? "" : null });
-        if (state.size === s) input.checked = true;
-        // de una talla a otra el botón gira como una tragaperras
-        input.addEventListener("change", function () { var was = state.size; state.size = s; paintCta(was !== s); });
-        var label = el("label", { class: "size", title: n === 0 ? "Agotada" : n <= 3 ? "Quedan " + n : "" }, [
-          input,
-          el("span", { text: s })
-        ]);
-        if (n > 0 && n <= 3) label.appendChild(el("i", { class: "size__low", "aria-hidden": "true" }));
-        if (n === 0) label.appendChild(el("span", { class: "sr-only", text: " agotada" }));
-        else if (n <= 3) label.appendChild(el("span", { class: "sr-only", text: " últimas unidades" }));
-        sizes.appendChild(label);
-      });
-      legend.hidden = !Object.keys(c.stock).some(function (k) { return c.stock[k] > 0 && c.stock[k] <= 3; });
-      sizeThumb(sizes);
-      paintCta();
-    }
-
-    function paintCta(slot) {
-      var c = p.colorways[state.color];
-      var st = stockState(c.stock);
-      if (st === "out") {
-        swapText(cta, "Avísame si vuelve");
-        cta.className = "btn btn--ghost";
-        cta.disabled = false;
-        cta.removeAttribute("aria-disabled");
-        cta.dataset.mode = "notify";
-        swapText(note, "Este color se ha agotado.");
-        return;
-      }
-      cta.className = "btn btn--primary";
-      cta.dataset.mode = "add";
-      if (!state.size) {
-        swapText(cta, "Elige tu talla");
-        cta.setAttribute("aria-disabled", "true");
-        swapText(note, st === "low" ? "Pocas unidades en algunas tallas." : "");
-      } else {
-        var left = c.stock[state.size];
-        (slot ? slotButton : swapText)(cta, "Lo quiero · " + state.size);
-        cta.removeAttribute("aria-disabled");
-        swapText(note, left <= 3 ? "Quedan " + left + " en " + state.size + "." : "Disponible en " + state.size + ".");
-      }
-    }
-
-    function showImage() {
-      $$("button", editions).forEach(function (b, i) { b.classList.toggle("is-on", i === state.image); });
-    }
-    // al cerrar la vista ampliada, el carrusel se queda en la foto que se
-    // estaba mirando (sin animar: ocurre debajo de la carta que vuelve)
-    function showFromViewer(i) {
-      var im = imgs[i];
-      if (!im) return null;
-      if (im.dataset.src) { im.src = im.dataset.src; im.removeAttribute("data-src"); }
-      state.image = i;
-      track.scrollTo({ left: i * track.clientWidth, behavior: "instant" });
-      showImage();
-      return im;
-    }
-    function goImage(i) {
-      var n = imgs.length;
-      i = Math.max(0, Math.min(n - 1, i));
-      track.scrollTo({ left: i * track.clientWidth, behavior: reduceMotion ? "auto" : "smooth" });
-    }
-    track.addEventListener("scroll", function () {
-      var i = Math.round(track.scrollLeft / Math.max(track.clientWidth, 1));
-      if (i !== state.image) { state.image = i; showImage(); }
-    }, { passive: true });
-    prevBtn.addEventListener("click", function () { goImage(state.image - 1); });
-    nextBtn.addEventListener("click", function () { goImage(state.image + 1); });
-    track.addEventListener("keydown", function (e) {
-      if (e.key === "ArrowRight") { e.preventDefault(); goImage(state.image + 1); }
-      if (e.key === "ArrowLeft") { e.preventDefault(); goImage(state.image - 1); }
-      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openProductViewer(p, state.color, state.image, imgs[state.image], showFromViewer); }
-    });
-    // ratón: arrastrar para deslizar; un clic sin arrastre amplía. En táctil el
-    // deslizamiento es nativo y un toque simple amplía.
-    var tDrag = null;
-    track.addEventListener("pointerdown", function (e) {
-      if (e.button > 0) return;
-      tDrag = { id: e.pointerId, x: e.clientX, sl: track.scrollLeft, moved: false, mouse: e.pointerType === "mouse" };
-    });
-    track.addEventListener("pointermove", function (e) {
-      if (!tDrag || e.pointerId !== tDrag.id) return;
-      var dx = e.clientX - tDrag.x;
-      if (Math.abs(dx) > 6) tDrag.moved = true;
-      if (tDrag.mouse && tDrag.moved) {
-        if (!track.classList.contains("is-dragging")) { track.classList.add("is-dragging"); track.setPointerCapture(e.pointerId); }
-        track.scrollLeft = tDrag.sl - dx;
-      }
-    });
-    track.addEventListener("pointerup", function (e) {
-      if (!tDrag || e.pointerId !== tDrag.id) return;
-      var d = tDrag; tDrag = null;
-      if (track.classList.contains("is-dragging")) {
-        track.classList.remove("is-dragging");
-        var dx = e.clientX - d.x;
-        var from = Math.round(d.sl / Math.max(track.clientWidth, 1));
-        goImage(from + (dx < -40 ? 1 : dx > 40 ? -1 : 0));
-      }
-      if (!d.moved) openProductViewer(p, state.color, state.image, imgs[state.image], showFromViewer);
-    });
-    track.addEventListener("pointercancel", function () { tDrag = null; track.classList.remove("is-dragging"); });
-
-    cta.addEventListener("click", function () {
-      var c = p.colorways[state.color];
-      if (cta.dataset.mode === "notify") { goToComposer(); return; }
-      if (!state.size) { nudgeSizes(sizes, note); return; }
-      var left = c.stock[state.size];
-      if (Bag.add({ id: p.id, color: c.name, size: state.size }, left).capped) {
-        sfx("deny");
-        swapText(note, "Ya tienes en la bolsa " + (left === 1 ? "la única" : "las " + left) + " que " + (left === 1 ? "queda" : "quedan") + " en " + state.size + ".");
-        return;
-      }
-      // la prenda vuela a la bolsa y el botón confirma en el sitio
-      flyToBag(cta, thumb(c.images[state.image || 0]), updateBag);
-      sfx("register", { land: reduceMotion ? 120 : 700 });
-      confirmOn(cta, paintCta);
-      toast("<strong>" + p.name + "</strong> · " + c.name + " · " + state.size + " a tu bolsa. <a href=\"carrito.html\">Ver bolsa</a>");
-    });
-
-    paint();
-    whenNear(li, function () { li._near = true; wake(track); });
-    return li;
   }
 
   // quiet: al cargar la página (o si cambia en otra pestaña) el número se
@@ -1044,7 +543,6 @@
     Bag.onExternalChange(function () { updateBag(true); });
   }
 
-  /* ---------- Filtros ---------- */
   /* ---------- Vídeo del inicio: solo se descarga el que toca a esta pantalla ---------- */
   function setupHeroVideo() {
     var wide = $(".hero__video--wide"), tall = $(".hero__video--tall");
@@ -1060,78 +558,11 @@
     pick();
   }
 
-  function setupFilters() {
-    var bar = $("[data-filters]");
-    if (!bar) return;
-    var empty = $("[data-products-empty]");
-
-    var movePill = chipsPill(bar);
-    var MOVE = "cubic-bezier(0.25, 1, 0.5, 1)";
-
-    function apply(filter) {
-      $$(".chip", bar).forEach(function (c) {
-        var on = c.dataset.filter === filter;
-        c.classList.toggle("is-active", on);
-        c.setAttribute("aria-pressed", on ? "true" : "false");
-      });
-      movePill(false);
-
-      var cards = $$(".product");
-      var show = function (c) { return filter === "todo" || c.dataset.category === filter; };
-      // un clic rápido interrumpe el cambio anterior y parte del estado actual
-      cards.forEach(function (c) { (c.getAnimations ? c.getAnimations() : []).forEach(function (a) { if (a.id === "flt") a.cancel(); }); });
-      var visible = function (c) { return !c.classList.contains("is-hidden"); };
-      var leaving = cards.filter(function (c) { return visible(c) && !show(c); });
-      var entering = cards.filter(function (c) { return !visible(c) && show(c); });
-      var staying = cards.filter(function (c) { return visible(c) && show(c); });
-
-      function commit() {
-        var before = staying.map(function (c) { return c.getBoundingClientRect(); });
-        cards.forEach(function (c) { c.classList.toggle("is-hidden", !show(c)); });
-        leaving.forEach(function (c) { (c.getAnimations ? c.getAnimations() : []).forEach(function (a) { if (a.id === "flt") a.cancel(); }); });
-        empty.hidden = cards.some(show);
-        if (reduceMotion || !document.body.animate) return;
-        // las que se quedan se deslizan desde donde estaban (FLIP)
-        staying.forEach(function (c, i) {
-          var a = before[i], b = c.getBoundingClientRect();
-          var dx = a.left - b.left, dy = a.top - b.top;
-          if (Math.abs(a.width - b.width) > 4) {
-            c.animate([{ opacity: 0.4 }, { opacity: 1 }], { duration: 300, easing: "ease-out", id: "flt" });
-          } else if (Math.abs(dx) > 1 || Math.abs(dy) > 1) {
-            c.animate([{ transform: "translate(" + dx + "px, " + dy + "px)" }, { transform: "none" }], { duration: 420, easing: MOVE, id: "flt" });
-          }
-        });
-        // las nuevas entran en cascada, sin aparecer de la nada
-        entering.forEach(function (c, i) {
-          c.animate([
-            { opacity: 0, transform: "translateY(16px) scale(0.97)" },
-            { opacity: 1, transform: "none" }
-          ], { duration: 380, delay: 60 + i * 50, easing: ENTER, fill: "backwards", id: "flt" });
-        });
-      }
-
-      if (reduceMotion || !leaving.length || !document.body.animate) { commit(); return; }
-      // las que se van salen rápido (la salida es más corta que la entrada)
-      var outs = leaving.map(function (c) {
-        return c.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(0.96)" }], { duration: 160, easing: "ease-in", fill: "forwards", id: "flt" });
-      });
-      outs[0].onfinish = commit;
-    }
-
-    bar.addEventListener("click", function (e) {
-      var b = e.target.closest(".chip");
-      if (b) apply(b.dataset.filter);
-    });
-    $("[data-filter-reset]").addEventListener("click", function () { apply("todo"); });
-    $$("[data-filter-link]").forEach(function (a) {
-      a.addEventListener("click", function () { apply(a.dataset.filterLink); });
-    });
-  }
-
   /* ---------- Notas de vídeo y películas ---------- */
   function renderVideos() {
     var notes = $("[data-notes]");
     var films = $("[data-films]");
+    if (!notes || !films) return;
     D.notes.forEach(function (src) {
       var b = el("button", { class: "note", type: "button", "aria-label": "Reproducir nota de vídeo con sonido" });
       var v = el("video", { muted: "", loop: "", playsinline: "", preload: "none", "data-poster": VID + src + ".jpg", "data-src": VID + src + "-sm.mp4" });
@@ -1184,9 +615,11 @@
     if (player.open) player.close();
     if (lastFocus) lastFocus.focus();
   }
-  $("[data-player-close]").addEventListener("click", closePlayer);
-  player.addEventListener("click", function (e) { if (e.target === player) closePlayer(); });
-  player.addEventListener("cancel", function (e) { e.preventDefault(); closePlayer(); });
+  if (player) {
+    $("[data-player-close]").addEventListener("click", closePlayer);
+    player.addEventListener("click", function (e) { if (e.target === player) closePlayer(); });
+    player.addEventListener("cancel", function (e) { e.preventDefault(); closePlayer(); });
+  }
 
   var viewer = $("[data-viewer]");
   var viewerImg = $("[data-viewer-img]");
@@ -1202,15 +635,17 @@
     viewerImg.alt = gallery.title + ", foto " + (gallery.i + 1) + " de " + gallery.list.length;
   }
   function closeViewer() { if (viewer.open) viewer.close(); if (lastFocus) lastFocus.focus(); }
-  $("[data-viewer-close]").addEventListener("click", closeViewer);
-  viewer.addEventListener("click", function (e) {
-    if (e.target === viewer) return closeViewer();
-    if (e.target === viewerImg) { gallery.i = (gallery.i + 1) % gallery.list.length; showInViewer(); }
-  });
-  viewer.addEventListener("keydown", function (e) {
-    if (e.key === "ArrowRight") { gallery.i = (gallery.i + 1) % gallery.list.length; showInViewer(); }
-    if (e.key === "ArrowLeft") { gallery.i = (gallery.i - 1 + gallery.list.length) % gallery.list.length; showInViewer(); }
-  });
+  if (viewer) {
+    $("[data-viewer-close]").addEventListener("click", closeViewer);
+    viewer.addEventListener("click", function (e) {
+      if (e.target === viewer) return closeViewer();
+      if (e.target === viewerImg) { gallery.i = (gallery.i + 1) % gallery.list.length; showInViewer(); }
+    });
+    viewer.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowRight") { gallery.i = (gallery.i + 1) % gallery.list.length; showInViewer(); }
+      if (e.key === "ArrowLeft") { gallery.i = (gallery.i - 1 + gallery.list.length) % gallery.list.length; showInViewer(); }
+    });
+  }
 
   /* ---------- Toast ---------- */
   var toastEl = $("[data-toast]");
@@ -1225,6 +660,7 @@
   /* ---------- Redes ---------- */
   function renderSocial() {
     var feed = $("[data-feed]");
+    if (!feed) return;
     D.social.feed.forEach(function (src) {
       feed.appendChild(el("li", null, [
         el("a", { href: D.social.instagram, target: "_blank", rel: "noopener", "aria-label": "Abrir Instagram de nassville" }, [
@@ -1237,82 +673,6 @@
   /* ---------- Barra de escribir (email) ---------- */
   var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-  // «Avísame si vuelve» en la tienda: baja hasta la barra de email del pie,
-  // la enfoca cuando termina el viaje y la barra da un latido para señalarse
-  function goToComposer() {
-    var form = $("[data-composer]");
-    var input = $("#email", form);
-    var row = $(".composer__row", form);
-    var done = false;
-    function arrive() {
-      if (done) return;
-      done = true;
-      window.removeEventListener("scrollend", arrive);
-      input.focus({ preventScroll: true });
-      if (!reduceMotion && row.animate) {
-        row.animate([
-          { transform: "scale(1)", boxShadow: "inset 0 0 0 1px rgba(58, 99, 224, 1), 0 0 0 0 rgba(58, 99, 224, 0.45)" },
-          { transform: "scale(1.035)", boxShadow: "inset 0 0 0 1px rgba(58, 99, 224, 1), 0 0 0 10px rgba(58, 99, 224, 0)", offset: 0.4 },
-          { transform: "scale(1)", boxShadow: "inset 0 0 0 1px rgba(58, 99, 224, 1), 0 0 0 0 rgba(58, 99, 224, 0)" }
-        ], { duration: 620, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
-      }
-    }
-    form.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
-    if (reduceMotion || !("onscrollend" in window)) setTimeout(arrive, reduceMotion ? 0 : 700);
-    else { window.addEventListener("scrollend", arrive); setTimeout(arrive, 1600); }
-  }
-
-  function setupComposer() {
-    var form = $("[data-composer]");
-    var input = $("#email", form);
-    var err = $("[data-composer-error]");
-    var sent = $("[data-composer-sent]");
-    var send = $(".composer__send", form);
-    var consent = $("[data-composer-consent]", form);
-    consent.addEventListener("change", function () { if (consent.checked && err.dataset.kind === "consent") err.hidden = true; });
-    // al volver a escribir, el check vuelve a ser la flecha de enviar
-    input.addEventListener("input", function () {
-      if (!send.classList.contains("is-sent")) return;
-      send.classList.remove("is-sent");
-      send.setAttribute("aria-label", "Enviar");
-    });
-    form.addEventListener("submit", function (e) {
-      e.preventDefault();
-      var v = input.value.trim();
-      if (!EMAIL_RE.test(v)) {
-        err.textContent = v ? "Ese email no parece correcto. Revisa que tenga @ y dominio." : "Escribe tu email para que te avisemos.";
-        err.hidden = false;
-        input.setAttribute("aria-invalid", "true");
-        input.focus();
-        return;
-      }
-      // el consentimiento tiene que ser expreso: sin la casilla no se apunta a nadie
-      if (!consent.checked) {
-        err.textContent = "Marca la casilla para que podamos escribirte.";
-        err.dataset.kind = "consent";
-        err.hidden = false;
-        input.removeAttribute("aria-invalid");
-        consent.focus();
-        return;
-      }
-      err.hidden = true;
-      err.dataset.kind = "";
-      input.removeAttribute("aria-invalid");
-      sent.innerHTML = "";
-      var out = el("div", { class: "bubble bubble--out" }, [el("p", { text: v })]);
-      sent.appendChild(out);
-      sent.appendChild(el("span", { class: "stamp stamp--out", text: "Entregado" }));
-      input.value = "";
-      consent.checked = false; // el siguiente email necesita su propio consentimiento
-      send.classList.add("is-sent");
-      send.setAttribute("aria-label", "Enviado");
-      sfx("send");
-      setTimeout(function () {
-        sent.appendChild(el("div", { class: "bubble bubble--in" }, [el("p", { text: "Apuntado. Te escribimos antes del próximo drop." })]));
-      }, reduceMotion ? 0 : 900);
-    });
-  }
-
   /* ---------- Barra superior y menú ---------- */
   function setupChrome() {
     var bar = $("[data-chatbar]");
@@ -1320,8 +680,9 @@
     var menuBtn = $("[data-menu-button]");
     var sheet = $("[data-menu]");
 
+    // sin vídeo de portada (ficha, bolsa) la barra va siempre opaca
     var onScroll = function () {
-      bar.classList.toggle("is-solid", window.scrollY > hero.offsetHeight * 0.6);
+      bar.classList.toggle("is-solid", !hero || window.scrollY > hero.offsetHeight * 0.6);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
@@ -1342,82 +703,501 @@
       var io = new IntersectionObserver(function (entries) {
         entries.forEach(function (e) {
           if (!e.isIntersecting) return;
-          links.forEach(function (a) { a.classList.toggle("is-current", a.getAttribute("href") === "#" + e.target.id); });
+          links.forEach(function (a) { a.classList.toggle("is-current", a.getAttribute("href").split("#")[1] === e.target.id); });
         });
       }, { rootMargin: "-45% 0px -50% 0px" });
-      ["hilo", "tienda", "videos", "conocenos", "redes"].forEach(function (id) { var s = document.getElementById(id); if (s) io.observe(s); });
+      ["shop", "drops", "about"].forEach(function (id) { var s = document.getElementById(id); if (s) io.observe(s); });
     }
   }
 
-  /* ---------- Hero: "escribiendo..." y llega el mensaje ---------- */
-  function heroMessage() {
-    var hero = $(".hero");
-    var bubble = $("[data-hero-bubble]");
-    var notif = $("[data-hero-notif]");
-    var closeBtn = $("[data-hero-close]");
-    var EASE = "cubic-bezier(0.32, 0.72, 0, 1)";
-    var anim = null;
+  /* ---------- Aviso del último lanzamiento: C1 en móvil, C3 en ordenador ----------
+     Llega a los 4 s, una vez por visita, se va solo a los 10 s y lleva a la
+     novedad en la tienda. En móvil es una notificación arriba (C1); en
+     ordenador, una tarjeta con la prenda en la esquina con su barra de tiempo
+     (C3). Las dos dicen «Ya en la tienda». No sale si ya se está en la tienda. */
+  function launchNotice() {
+    var host = $("[data-launch]");
+    var cfg = D.store && D.store.launch;
+    var p = cfg && productById(cfg.product);
+    if (!host || !p) return;
+    var SEEN = "nass-launch-seen";
+    try { if (sessionStorage.getItem(SEEN)) return; } catch (e) {}
+    var c = p.colorways[firstColor(p)];
+    var price = euro(p.price);
+    var shortType = p.type.split(" · ")[0];
+    var href = "#product-" + p.id;
 
-    // recorte que deja visible solo el hueco de la notificación (abajo a la izquierda)
-    function notifInset() {
-      var nb = notif.getBoundingClientRect(), bb = bubble.getBoundingClientRect();
-      return "inset(" + Math.max(bb.height - nb.height, 0) + "px " + Math.max(bb.width - nb.width, 0) + "px 0px 0px round 18px)";
+    // C1 · móvil: notificación arriba
+    var push = el("a", { class: "launch launch--push", href: href }, [
+      el("span", { class: "launch__ava", "data-logo": "emblem", "aria-hidden": "true" }),
+      el("span", { class: "launch__txt" }, [
+        el("span", { class: "launch__from" }, [el("b", { text: "nassville" }), el("small", { text: "ahora" })]),
+        el("span", { html: "Ya en la tienda: <strong></strong>. Toca para verla." })
+      ]),
+      el("img", { class: "launch__thumb", src: thumb(c.images[0]), alt: "" })
+    ]);
+    $("strong", push).textContent = p.name;
+
+    // C3 · ordenador: tarjeta con producto
+    var close = el("button", { class: "launch__close", type: "button", "aria-label": "Cerrar aviso", html: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>' });
+    var timer = el("span", { class: "launch__timer", "aria-hidden": "true" }, [el("i")]);
+    var card = el("div", { class: "launch launch--card" }, [
+      close,
+      el("div", { class: "launch__row" }, [
+        el("img", { class: "launch__pic", src: thumb(c.images[0]), alt: "" }),
+        el("div", null, [
+          el("p", { class: "launch__kick", text: "Ya en la tienda" }),
+          el("p", { class: "launch__name", text: p.name }),
+          el("p", { class: "launch__meta", text: shortType + " · " + price })
+        ])
+      ]),
+      el("a", { class: "launch__go", href: href, html: "Ver en la tienda <span aria-hidden=\"true\">→</span>" }),
+      timer
+    ]);
+    host.appendChild(push);
+    host.appendChild(card);
+    host.style.setProperty("--life", cfg.duration + "ms");
+    paintLogos();
+
+    var hideTimer = null, left = cfg.duration, started = 0;
+    function hide() {
+      clearTimeout(hideTimer);
+      host.classList.remove("is-in");
+      host.classList.add("is-out");
+      setTimeout(function () { host.hidden = true; }, 400);
     }
-    function parts() { return Array.prototype.filter.call(bubble.children, function (c) { return c !== closeBtn; }).concat([closeBtn]); }
+    function run() { started = Date.now(); hideTimer = setTimeout(hide, left); host.classList.remove("is-paused"); }
+    function pause() { clearTimeout(hideTimer); left -= Date.now() - started; host.classList.add("is-paused"); }
+    close.addEventListener("click", hide);
+    $$("a", host).forEach(function (a) { a.addEventListener("click", hide); });
+    // con el ratón encima o el foco dentro no se va
+    host.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") pause(); });
+    host.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") run(); });
+    host.addEventListener("focusin", pause);
+    host.addEventListener("focusout", function (e) { if (!host.contains(e.relatedTarget)) run(); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && host.classList.contains("is-in")) hide(); });
 
-    // la notificación crece hasta ser el mensaje: recorte + color, y el contenido en cascada
-    function open() {
-      if (hero.classList.contains("is-notif-open")) return;
-      if (anim) anim.cancel();
-      bubble.hidden = false;
-      hero.classList.add("is-notif-open");
-      notif.setAttribute("aria-expanded", "true");
-      if (!reduceMotion) {
-        anim = bubble.animate([
-          { clipPath: notifInset(), backgroundColor: "rgb(28, 33, 74)" },
-          { clipPath: "inset(0px 0px 0px 0px round 0px)", backgroundColor: "rgb(228, 228, 232)" }
-        ], { duration: 560, easing: EASE });
-        parts().forEach(function (el, i) {
-          el.animate([
-            { opacity: 0, transform: "translateY(10px)" },
-            { opacity: 1, transform: "none" }
-          ], { duration: 380, delay: 170 + i * 60, easing: "cubic-bezier(0.23, 1, 0.32, 1)", fill: "backwards" });
+    setTimeout(function () {
+      // si la persona ya está viendo la tienda, el aviso sobra
+      var shop = $("#shop");
+      if (shop && shop.getBoundingClientRect().top < window.innerHeight * 0.6) return;
+      try { sessionStorage.setItem(SEEN, "1"); } catch (e) {}
+      host.hidden = false;
+      void host.offsetWidth;
+      host.classList.add("is-in");
+      sfx("receive");
+      run();
+    }, reduceMotion ? 0 : cfg.delay);
+  }
+
+  /* ---------- Drops (propuesta B1 «Capítulos») ----------
+     Índice de todos los drops y un capítulo por drop: número, nombre, fecha,
+     historia, inspiración, collage de fotos y vídeo. Solo se pinta lo que el
+     cliente ha confirmado; los huecos vacíos se ven solo con ?huecos en la
+     dirección (para presentar la estructura). */
+  var SHOW_SLOTS = /[?&]huecos\b/.test(location.search);
+  if (SHOW_SLOTS) document.documentElement.classList.add("show-slots");
+  function slot(text) { return SHOW_SLOTS ? el("span", { class: "slot", text: text }) : null; }
+  function pad(n) { return String(n).padStart(2, "0"); }
+
+  function renderDrops() {
+    var index = $("[data-drops-index]");
+    var stage = $("[data-drops-stage]");
+    if (!index || !stage) return;
+    var list = D.drops.map(function (d, i) { return { d: d, n: i + 1 }; }).reverse(); // el último, primero
+    var links = {};
+
+    list.forEach(function (it) {
+      var a = el("a", { href: "#drop-" + it.d.id, "data-drop": it.d.id }, [
+        el("span", { class: "drops__n", text: pad(it.n) }),
+        el("span", { text: it.d.title })
+      ]);
+      a.addEventListener("click", function (e) {
+        e.preventDefault();
+        show(it.d.id, true);
+        history.replaceState(null, "", "#drop-" + it.d.id);
+      });
+      links[it.d.id] = a;
+      index.appendChild(el("li", null, [a]));
+    });
+
+    function collage(d) {
+      var box = el("div", { class: "collage" });
+      var imgs = d.images.slice();
+      var name = d.title;
+      function fig(cls, src, i) {
+        var f = el("figure", { class: cls }, [el("img", { src: photo(src), srcset: thumb(src) + " 480w, " + photo(src) + " 1120w", sizes: "(max-width: 720px) 92vw, 50vw", alt: i === 0 ? name + ", drop de nassville" : "", loading: "lazy", decoding: "async" })]);
+        f.addEventListener("click", function () { openViewer(d.images, d.images.indexOf(src), name); });
+        return f;
+      }
+      ["c1", "c2", "c3"].forEach(function (cls, i) { if (imgs[i]) box.appendChild(fig(cls, imgs[i], i)); });
+      var rest = imgs.slice(3);
+      if (d.video) {
+        var v = el("button", { class: "c4 collage__video", type: "button", "aria-label": "Ver el vídeo del drop " + name }, [
+          el("img", { src: VID + d.video.src + ".jpg", alt: "", loading: "lazy" }),
+          el("span", { class: "collage__play", html: ICON.play })
+        ]);
+        v.addEventListener("click", function () { openPlayer(VID + d.video.src + ".mp4", VID + d.video.src + ".jpg"); });
+        box.appendChild(v);
+      } else if (rest.length > 3) {
+        box.appendChild(fig("c4", rest.shift(), 3));
+      } else if (SHOW_SLOTS && d.featured) {
+        box.appendChild(el("div", { class: "c4 collage__empty" }, [slot("Vídeo del drop")]));
+      }
+      var last = rest.slice(0, 3);
+      last.forEach(function (src, i) {
+        var f = fig("c5", src, 4 + i);
+        f.style.gridColumn = "span " + 12 / last.length;
+        box.appendChild(f);
+      });
+      return box;
+    }
+
+    function chapter(it, prev) {
+      var d = it.d;
+      var p = d.product ? productById(d.product) : null;
+      var parts = d.title.split(" & ");
+      var title = el("h3", { class: "chapter__title" });
+      parts.forEach(function (t, i) {
+        title.appendChild(document.createTextNode(t + (i < parts.length - 1 ? " &" : "")));
+        if (i < parts.length - 1) title.appendChild(el("br"));
+      });
+      if (d.concept) title.appendChild(el("span", { class: "serif chapter__concept", text: d.concept }));
+      else { var s = slot("Concepto en una frase"); if (s) title.appendChild(s); }
+
+      var facts = el("dl", { class: "chapter__facts" });
+      function fact(k, v) { facts.appendChild(el("div", null, [el("dt", { text: k }), el("dd", null, [typeof v === "string" ? document.createTextNode(v) : v])])); }
+      if (d.date) fact("Lanzamiento", d.date);
+      if (d.inspiration) fact("Inspiración", d.inspiration);
+      if (p) {
+        var st = productState(p);
+        fact("En la tienda", el("a", { class: "chapter__shop", href: (stage.dataset.base || "") + productUrl(p), text: st === "out" ? "Ver la prenda · agotada" : "Ver la prenda →" }));
+      }
+      if (SHOW_SLOTS) {
+        if (!d.date) fact("Lanzamiento", slot("Fecha"));
+        if (!d.inspiration) fact("Inspiración", slot("Inspiración"));
+      }
+
+      var intro = el("div", { class: "chapter__intro" }, [
+        d.story ? el("p", { class: "chapter__story", text: d.story }) : slot("Historia del drop: qué representa, de dónde sale"),
+        facts.children.length ? facts : null
+      ]);
+      var kick = el("p", { class: "chapter__kick" }, [
+        el("b", { text: "Drop " + pad(it.n) }),
+        d.kicker ? el("span", { text: d.kicker }) : null,
+        d.date ? el("span", { text: d.date }) : null
+      ]);
+      var next = prev ? el("a", { class: "chapter__next", href: "#drop-" + prev.d.id }, [
+        el("span", { class: "serif", text: "Drop anterior" }),
+        el("b", { text: prev.d.title + " →" })
+      ]) : null;
+      if (next) next.addEventListener("click", function (e) { e.preventDefault(); show(prev.d.id, true, true); history.replaceState(null, "", "#drop-" + prev.d.id); });
+      return el("article", { class: "chapter" + (d.featured ? " is-featured" : ""), id: "drop-" + d.id, "aria-labelledby": "drop-title-" + d.id }, [
+        kick, title, intro, collage(d), next
+      ]);
+    }
+
+    var current = null;
+    function show(id, animate, toTop) {
+      var k = list.findIndex(function (it) { return it.d.id === id; });
+      if (k < 0) k = 0;
+      var it = list[k];
+      if (current === it.d.id) return;
+      current = it.d.id;
+      Object.keys(links).forEach(function (key) {
+        links[key].classList.toggle("is-on", key === it.d.id);
+        if (key === it.d.id) links[key].setAttribute("aria-current", "true"); else links[key].removeAttribute("aria-current");
+      });
+      var node = chapter(it, list[k + 1]);
+      $("h3", node).id = "drop-title-" + it.d.id;
+      stage.innerHTML = "";
+      stage.appendChild(node);
+      if (animate && !reduceMotion && node.animate) node.animate([{ opacity: 0, transform: "translateY(12px)" }, { opacity: 1, transform: "none" }], { duration: 360, easing: ENTER });
+      if (animate) {
+        var top = $("#drops").getBoundingClientRect().top;
+        if (toTop || top < -40) $("#drops").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
+        // en móvil el índice es una tira: la pastilla activa se pone a la vista
+        links[it.d.id].scrollIntoView({ block: "nearest", inline: "center", behavior: reduceMotion ? "auto" : "smooth" });
+      }
+    }
+
+    // un enlace #drop-… (desde la tienda o la ficha) abre ese capítulo
+    function fromHash() {
+      var m = location.hash.match(/^#drop-(.+)$/);
+      if (!m) return false;
+      show(decodeURIComponent(m[1]), false);
+      $("#drops").scrollIntoView();
+      return true;
+    }
+    if (!fromHash()) show((D.drops.filter(function (d) { return d.featured; })[0] || list[0].d).id, false);
+    window.addEventListener("hashchange", fromHash);
+  }
+
+  /* ---------- Ficha de producto (propuesta F1 «Mosaico + panel blanco») ----------
+     Dos tercios de fotos en mosaico y un tercio de panel blanco que se queda
+     fijo. Tallas siempre a la vista: las agotadas, tachadas; las que el
+     cliente aún no ha confirmado, «a consultar» por email. En móvil: fotos
+     deslizables arriba, el panel debajo y una barra de compra fija. */
+  function mailto(subject) {
+    var mail = D.store && D.store.email;
+    return mail ? "mailto:" + mail + "?subject=" + encodeURIComponent(subject) : null;
+  }
+
+  function renderProductPage() {
+    var root = $("[data-pdp]");
+    if (!root) return;
+    var q = new URLSearchParams(location.search);
+    var p = productById(q.get("id"));
+    if (!p) {
+      root.innerHTML = "";
+      root.classList.add("pdp--missing");
+      root.appendChild(el("div", { class: "pdp__missing" }, [
+        el("h1", { class: "display", text: "Esta prenda no está" }),
+        el("p", { class: "lede", text: "Puede que el enlace esté mal o que la prenda ya no forme parte de la tienda." }),
+        el("a", { class: "btn btn--primary", href: "./#shop", text: "Ver la tienda" })
+      ]));
+      return;
+    }
+    document.title = p.name + " · " + p.type + " — nassville®";
+    var ci = parseInt(q.get("color"), 10);
+    var state = { color: p.colorways[ci] ? ci : firstColor(p), size: null };
+
+    var gal = $("[data-pdp-gallery]");
+    var count = $("[data-pdp-count]");
+    var panel = $("[data-pdp-panel]");
+    var buy = $("[data-pdp-buybar]");
+
+    var name = el("h1", { class: "pdp__name", text: p.name });
+    var meta = el("p", { class: "pdp__type", text: p.type });
+    var price = el("p", { class: "pdp__price", text: euro(p.price) });
+    var status = el("p", { class: "pdp__status", "aria-live": "polite" });
+    var colors = null;
+    if (p.colorways.length > 1) {
+      colors = el("div", { class: "pdp__colors", role: "group", "aria-label": "Color" });
+      p.colorways.forEach(function (c, i) {
+        var out = stockState(c.stock) === "out";
+        var b = el("button", { type: "button", class: "pdp__color" + (out ? " is-out" : ""), "aria-pressed": "false", text: c.name + (out ? " · agotado" : "") });
+        b.addEventListener("click", function () {
+          if (state.color === i) return;
+          state.color = i; state.size = null; paint(true);
+          history.replaceState(null, "", productUrl(p, i));
         });
+        colors.appendChild(b);
+      });
+    }
+    var sizes = el("fieldset", { class: "sizes pdp__sizes" });
+    var guideBtn = el("button", { class: "pdp__guide", type: "button", text: "Guía de tallas" });
+    var sizeHead = el("div", { class: "pdp__label" }, [el("span", { text: "Talla" }), guideBtn]);
+    var ask = el("p", { class: "pdp__ask" });
+    var cta = el("button", { class: "btn pdp__cta", type: "button" });
+    var note = el("p", { class: "pdp__note", "aria-live": "polite" });
+    var buyCta = $("[data-pdp-buy]", buy);
+    var buyPrice = $("[data-pdp-buy-price]", buy);
+
+    // información de compra: solo lo confirmado por el cliente
+    var S = D.store || {};
+    var info = el("dl", { class: "pdp__info" });
+    function row(k, v) { info.appendChild(el("div", null, [el("dt", { text: k }), el("dd", { html: v })])); }
+    if (S.shipping) {
+      row("Envío", S.shipping.zones.map(function (z) { return z.name + " " + euro(z.price); }).join(" · ") +
+        "<br>Gratis en pedidos de más de " + euro(S.shipping.freeFrom) + ". <a href=\"ayuda.html#envios\">Detalles</a>");
+    }
+    if (S.returns) row("Devoluciones", S.returns.days + " días. Los cambios de talla se hacen con una devolución y un pedido nuevo. <a href=\"ayuda.html#devoluciones\">Cómo devolver</a>");
+    if (S.payments) row("Pago", S.payments.methods.join(" · "));
+    var drop = p.drop ? dropById(p.drop) : null;
+
+    panel.appendChild(el("nav", { class: "pdp__crumb", "aria-label": "Estás en" }, [el("a", { href: "./#shop", text: "Shop" }), el("span", { "aria-hidden": "true", text: " / " }), el("span", { text: p.type.split(" · ")[0] })]));
+    panel.appendChild(el("div", { class: "pdp__head" }, [name, meta]));
+    panel.appendChild(el("div", { class: "pdp__priceline" }, [price, status]));
+    if (colors) panel.appendChild(colors);
+    panel.appendChild(el("div", null, [sizeHead, sizes, ask]));
+    panel.appendChild(cta);
+    panel.appendChild(note);
+    panel.appendChild(info);
+    if (drop) panel.appendChild(el("a", { class: "pdp__drop", href: "./#drop-" + drop.id, text: "La historia del drop " + drop.title + " →" }));
+
+    var imgs = [];
+    function paintGallery() {
+      var c = p.colorways[state.color];
+      gal.innerHTML = "";
+      imgs = c.images.map(function (src, i) {
+        var im = el("img", { src: photo(src), alt: p.name + " " + c.name + ", foto " + (i + 1) + " de " + c.images.length, loading: i < 2 ? "eager" : "lazy", decoding: "async", draggable: "false" });
+        var b = el("button", { class: "pdp__shot", type: "button", "aria-label": "Ampliar foto " + (i + 1) }, [im]);
+        b.addEventListener("click", function () { if (!gal._dragged) openProductViewer(p, state.color, i, im, function () { return im; }); });
+        gal.appendChild(b);
+        return im;
+      });
+      gal.scrollLeft = 0;
+      count.textContent = "1 / " + imgs.length;
+      count.hidden = imgs.length < 2;
+    }
+    gal.addEventListener("scroll", function () {
+      var i = Math.round(gal.scrollLeft / Math.max(gal.clientWidth, 1));
+      count.textContent = (i + 1) + " / " + imgs.length;
+    }, { passive: true });
+
+    function paint(colorChanged) {
+      var c = p.colorways[state.color];
+      var st = stockState(c.stock);
+      if (colorChanged !== false) paintGallery();
+      document.documentElement.style.setProperty("--tint", c.tint || "#262c57");
+      if (colors) $$(".pdp__color", colors).forEach(function (b, i) {
+        b.classList.toggle("is-on", i === state.color);
+        b.setAttribute("aria-pressed", i === state.color ? "true" : "false");
+      });
+      status.className = "pdp__status is-" + st;
+      status.textContent = st === "out" ? (p.colorways.length > 1 ? "Agotado en " + c.name : "Agotado")
+        : st === "ask" ? "Tallas a consultar" : st === "low" ? "Últimas unidades" : "Disponible";
+
+      sizes.innerHTML = "";
+      sizes.appendChild(el("legend", { class: "sr-only", text: "Talla" }));
+      var asking = [];
+      Object.keys(c.stock).forEach(function (s) {
+        var n = c.stock[s];
+        var can = n > 0;
+        if (n === null) asking.push(s);
+        var input = el("input", { type: "radio", name: "pdp-size", value: s, disabled: can ? null : "" });
+        input.addEventListener("change", function () { var was = state.size; state.size = s; paintCta(was !== s); });
+        var label = el("label", { class: "size" + (n === null ? " is-ask" : ""), title: n === 0 ? "Agotada" : n === null ? "A consultar" : n <= 3 ? "Quedan " + n : "" }, [input, el("span", { text: s })]);
+        if (can && n <= 3) label.appendChild(el("i", { class: "size__low", "aria-hidden": "true" }));
+        label.appendChild(el("span", { class: "sr-only", text: n === 0 ? " agotada" : n === null ? " a consultar" : n <= 3 ? " últimas unidades" : "" }));
+        sizes.appendChild(label);
+      });
+      sizeThumb(sizes);
+      ask.innerHTML = "";
+      var link = mailto(p.name + " " + c.name + " · talla " + asking.join("/"));
+      if (asking.length && link) {
+        ask.appendChild(document.createTextNode("¿Buscas la " + asking.join(" o la ") + "? "));
+        ask.appendChild(el("a", { href: link, text: "Escríbenos y te decimos si queda" }));
+        ask.appendChild(document.createTextNode("."));
       }
-      var first = $("a", bubble);
-      if (first) first.focus({ preventScroll: true });
+      ask.hidden = !ask.childNodes.length;
+      paintCta();
     }
 
-    // y al cerrar vuelve a encogerse en la notificación
-    function close(restoreFocus) {
-      if (!hero.classList.contains("is-notif-open")) return;
-      hero.classList.remove("is-notif-open");
-      notif.setAttribute("aria-expanded", "false");
-      var done = function () { bubble.hidden = true; anim = null; };
-      if (reduceMotion) done();
-      else {
-        if (anim) anim.cancel();
-        parts().forEach(function (el) { el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, fill: "forwards" }); });
-        anim = bubble.animate([
-          { clipPath: "inset(0px 0px 0px 0px round 0px)", backgroundColor: "rgb(228, 228, 232)" },
-          { clipPath: notifInset(), backgroundColor: "rgb(28, 33, 74)" }
-        ], { duration: 420, easing: EASE });
-        anim.onfinish = function () {
-          parts().forEach(function (el) { el.getAnimations().forEach(function (a) { a.cancel(); }); });
-          done();
-        };
+    function setCta(text, mode, disabled, slot) {
+      [cta, buyCta].forEach(function (b, k) {
+        if (k === 0) (slot ? slotButton : swapText)(b, text); else b.textContent = text;
+        b.dataset.mode = mode;
+        if (disabled) b.setAttribute("aria-disabled", "true"); else b.removeAttribute("aria-disabled");
+      });
+    }
+    function paintCta(slot) {
+      var c = p.colorways[state.color];
+      var st = stockState(c.stock);
+      buyPrice.textContent = euro(p.price);
+      if (st === "out") {
+        setCta(p.colorways.length > 1 ? "Agotado en " + c.name : "Agotado", "none", true);
+        swapText(note, "Síguenos en Instagram para enterarte del próximo drop.");
+        return;
       }
-      if (restoreFocus) notif.focus({ preventScroll: true });
+      if (st === "ask") {
+        setCta("Consultar disponibilidad", "ask", false);
+        swapText(note, "");
+        return;
+      }
+      if (!state.size) {
+        setCta("Elige tu talla", "add", true);
+        swapText(note, "");
+        return;
+      }
+      var left = c.stock[state.size];
+      setCta("Añadir a la bolsa · " + state.size, "add", false, slot);
+      swapText(note, left <= 3 ? "Quedan " + left + " en " + state.size + "." : "Disponible en " + state.size + ".");
     }
 
-    notif.addEventListener("click", open);
-    closeBtn.addEventListener("click", function () { close(true); });
-    document.addEventListener("keydown", function (e) { if (e.key === "Escape") close(true); });
-    document.addEventListener("pointerdown", function (e) { if (!e.target.closest(".hero__drop")) close(false); });
+    function onBuy(btn) {
+      var c = p.colorways[state.color];
+      if (btn.dataset.mode === "none") { sfx("deny"); return; }
+      if (btn.dataset.mode === "ask") { var l = mailto(p.name + " " + c.name); if (l) location.href = l; return; }
+      if (!state.size) {
+        nudgeSizes(sizes, note);
+        if (btn === buyCta) sizes.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
+        return;
+      }
+      var left = c.stock[state.size];
+      if (Bag.add({ id: p.id, color: c.name, size: state.size }, left).capped) {
+        sfx("deny");
+        swapText(note, "Ya tienes en la bolsa " + (left === 1 ? "la única" : "las " + left) + " que " + (left === 1 ? "queda" : "quedan") + " en " + state.size + ".");
+        return;
+      }
+      flyToBag(btn, thumb(c.images[0]), updateBag);
+      sfx("register", { land: reduceMotion ? 120 : 700 });
+      if (btn === cta) confirmOn(cta, paintCta); else paintCta();
+      toast("<strong>" + p.name + "</strong> · " + c.name + " · " + state.size + " a tu bolsa. <a href=\"carrito.html\">Ver bolsa</a>");
+    }
+    cta.addEventListener("click", function () { onBuy(cta); });
+    buyCta.addEventListener("click", function () { onBuy(buyCta); });
+    guideBtn.addEventListener("click", openSizeGuide);
 
-    // la notificación llega un momento después de cargar
-    if (reduceMotion) notif.classList.add("is-in");
-    else setTimeout(function () { notif.classList.add("is-in"); }, 1200);
+    // ratón: arrastrar la galería en pantallas estrechas no debe ampliar la foto
+    gal.addEventListener("pointerdown", function (e) { gal._x = e.clientX; gal._dragged = false; });
+    gal.addEventListener("pointermove", function (e) { if (gal._x !== undefined && Math.abs(e.clientX - gal._x) > 8) gal._dragged = true; });
+    gal.addEventListener("pointerup", function () { gal._x = undefined; setTimeout(function () { gal._dragged = false; }, 0); });
+
+    paint(true);
+  }
+
+  /* ---------- Guía de tallas ----------
+     Largo de la prenda, ancho de pecho y largo de manga por talla. Mientras el
+     cliente no pase las medidas (sizeGuide: null) la tabla sale con guiones y
+     una forma de pedirlas, nunca con medidas inventadas. */
+  function sizeGuideTable() {
+    var G = D.sizeGuide;
+    var sizes = ["S", "M", "L", "XL"];
+    var cols = [["length", "Largo"], ["chest", "Ancho de pecho"], ["sleeve", "Largo de manga"]];
+    var table = el("table", { class: "guide__table" }, [
+      el("caption", { class: "sr-only", text: "Medidas de la prenda en centímetros" }),
+      el("thead", null, [el("tr", null, [el("th", { scope: "col", text: "Talla" })].concat(cols.map(function (c) { return el("th", { scope: "col", text: c[1] }); })))]),
+      el("tbody", null, sizes.map(function (s) {
+        return el("tr", null, [el("th", { scope: "row", text: s })].concat(cols.map(function (c) {
+          var v = G && G[s] && G[s][c[0]];
+          return el("td", { text: v ? v + " cm" : "—" });
+        })));
+      }))
+    ]);
+    var wrap = el("div", { class: "guide__body" }, [
+      el("figure", { class: "guide__fig", "aria-hidden": "true", html: '<svg viewBox="0 0 200 160"><path d="M62 18 40 26 12 60l22 16 14-14v86h104V62l14 14 22-16-28-34-22-8c-4 12-18 20-38 20S66 30 62 18Z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M48 66h104" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4"/><path d="M164 30v118" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4"/><path d="M114 22 178 64" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4"/><text x="100" y="60" text-anchor="middle">pecho</text><text x="176" y="100" text-anchor="middle" transform="rotate(90 176 100)">largo</text><text x="160" y="36">manga</text></svg>' }),
+      table
+    ]);
+    if (!G) {
+      var link = mailto("Medidas de una prenda");
+      var p = el("p", { class: "guide__note" }, [document.createTextNode("Estamos midiendo cada prenda talla a talla. Mientras tanto, ")]);
+      p.appendChild(link ? el("a", { href: link, text: "escríbenos" }) : document.createTextNode("escríbenos"));
+      p.appendChild(document.createTextNode(" y te pasamos las medidas de la que te interese."));
+      wrap.appendChild(p);
+    }
+    return wrap;
+  }
+  function renderSizeGuides() {
+    $$("[data-size-guide]").forEach(function (box) { box.innerHTML = ""; box.appendChild(sizeGuideTable()); });
+  }
+  function openSizeGuide() {
+    var dlg = $("[data-guide]");
+    if (!dlg) return;
+    lastFocus = document.activeElement;
+    if (typeof dlg.showModal === "function") dlg.showModal(); else dlg.setAttribute("open", "");
+  }
+  function setupSizeGuide() {
+    renderSizeGuides();
+    var dlg = $("[data-guide]");
+    if (!dlg) return;
+    $("[data-guide-close]", dlg).addEventListener("click", function () { dlg.close(); if (lastFocus) lastFocus.focus(); });
+    dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
+  }
+
+  /* ---------- Newsletter ----------
+     Aún no se sabe qué herramienta usa el cliente (Mailchimp, Brevo…). Hasta
+     entonces el pie invita a seguir la cuenta de Instagram y NO hay ningún
+     formulario que aparente apuntar a nadie. Para activarla: poner el
+     proveedor en NASS.store.newsletter, conectar el envío real y mostrar el
+     bloque [data-newsletter-form] del pie. */
+  function setupNewsletter() {
+    var form = $("[data-newsletter-form]");
+    var follow = $("[data-newsletter-follow]");
+    var live = !!(D.store && D.store.newsletter && D.store.newsletter.provider);
+    if (form) form.hidden = !live;
+    if (follow) follow.hidden = live;
   }
 
   /* ---------- Vista ampliada de producto: cartas que se voltean ---------- */
@@ -1609,7 +1389,7 @@
     pv.onReturn = onReturn || null;
     pv.dialog.style.setProperty("--tint", c.tint || "#262c57");
     pv.name.textContent = p.name;
-    pv.meta.textContent = p.type + " · " + c.name + " · " + euro(p.price);
+    pv.meta.textContent = p.colorways.length > 1 ? c.name : "";
     pv.stamp.hidden = st !== "out";
     pv.cta.textContent = st === "out" ? "Avísame si vuelve" : "Elegir talla";
     pv.cta.className = "btn pview__cta " + (st === "out" ? "btn--ghost" : "btn--primary");
@@ -1691,7 +1471,7 @@
     pv.sizes.appendChild(el("legend", { class: "sr-only", text: "Talla" }));
     Object.keys(c.stock).forEach(function (s) {
       var n = c.stock[s];
-      var input = el("input", { type: "radio", name: "pview-size", value: s, disabled: n === 0 ? "" : null });
+      var input = el("input", { type: "radio", name: "pview-size", value: s, disabled: n > 0 ? null : "" });
       input.addEventListener("change", function () { var was = pv.size; pv.size = s; pvPaintAdd(was !== s); });
       var label = el("label", { class: "size", title: n === 0 ? "Agotada" : n <= 3 ? "Quedan " + n : "" }, [input, el("span", { text: s })]);
       if (n > 0 && n <= 3) label.appendChild(el("i", { class: "size__low", "aria-hidden": "true" }));
@@ -1798,6 +1578,8 @@
 
   function pvNotifySubmit(e) {
     e.preventDefault();
+    // sin herramienta de email conectada no se apunta a nadie (ni se finge)
+    if (!(D.store && D.store.newsletter && D.store.newsletter.provider)) return;
     var v = pv.notifyEmail.value.trim();
     var err = pv.notifyError;
     if (!EMAIL_RE.test(v)) {
@@ -1906,6 +1688,7 @@
 
   function setupProductViewer() {
     if (!pv.dialog) return;
+    if (!pv.dialog) return;
     $("[data-pview-close]").addEventListener("click", closeProductViewer);
     pv.dialog.addEventListener("cancel", function (e) {
       e.preventDefault();
@@ -1996,33 +1779,19 @@
     pv.stage.addEventListener("pointercancel", endDrag);
   }
 
-  /* ---------- Hora de la barra de estado del teléfono ---------- */
-  function setupPhoneClock() {
-    var t = $("[data-phone-time]");
-    if (!t) return;
-    var paint = function () {
-      var d = new Date();
-      t.textContent = d.getHours() + ":" + String(d.getMinutes()).padStart(2, "0");
-    };
-    paint();
-    setInterval(paint, 30000);
-  }
-
   /* ---------- Arranque ---------- */
   setupHeroVideo();
   paintLogos();
-  renderThread();
   renderShop();
+  renderDrops();
   renderVideos();
   renderSocial();
-  setupFilters();
+  renderProductPage();
   setupBagButton();
-  setupComposer();
+  setupNewsletter();
+  setupSizeGuide();
   setupChrome();
-  heroMessage();
-  setupChatComposer();
-  setupChatWindow();
-  setupPhoneClock();
+  launchNotice();
   setupProductViewer();
-  setupReveal($$(".chat__drop").concat($$(".product"), $$("main > section > .reveal, .about .reveal, .social .reveal, .shop__head .reveal, .reveal--title")));
+  setupReveal($$(".card, .lead").concat($$("main > section > .reveal, .about .reveal, .social .reveal, .shop__head .reveal, .reveal--title")));
 })();
