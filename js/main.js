@@ -860,17 +860,27 @@
   }
 
   /* ---------- Aviso del último lanzamiento: C1 en móvil, C3 en ordenador ----------
-     Llega a los 4 s, una vez por visita, se va solo a los 10 s y lleva a la
+     Llega a los 4 s (2,2 s en móvil), se va solo a los 10 s y lleva a la
      novedad en la tienda. En móvil es una notificación arriba (C1); en
      ordenador, una tarjeta con la prenda en la esquina con su barra de tiempo
-     (C3). Las dos dicen «Ya en la tienda». No sale si ya se está en la tienda. */
+     (C3). Las dos dicen «Ya en la tienda».
+     - Una vez por visita: si salió hace menos de 30 min no se repite. Se
+       guarda en localStorage con la hora (en el móvil una pestaña vive días y
+       sessionStorage lo bloquearía para siempre).
+     - Si en ese momento la prenda anunciada ya está en pantalla, sobra: se
+       espera a que deje de verse y sale entonces (no se cancela).
+     - ?aviso en la dirección lo fuerza siempre (para enseñarlo o probarlo). */
   function launchNotice() {
     var host = $("[data-launch]");
     var cfg = D.store && D.store.launch;
     var p = cfg && productById(cfg.product);
     if (!host || !p) return;
-    var SEEN = "nass-launch-seen";
-    try { if (sessionStorage.getItem(SEEN)) return; } catch (e) {}
+    var SEEN = "nass-launch-seen", VISIT = 30 * 60 * 1000;
+    var force = /[?&]aviso(?:[=&#]|$)/.test(location.search);
+    try {
+      var last = parseInt(localStorage.getItem(SEEN), 10);
+      if (!force && last && Date.now() - last < VISIT) return;
+    } catch (e) {}
     var c = p.colorways[firstColor(p)];
     var price = euro(p.price);
     var shortType = p.type.split(" · ")[0];
@@ -965,11 +975,15 @@
     host.addEventListener("focusout", function (e) { if (!host.contains(e.relatedTarget)) run(); });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && host.classList.contains("is-in")) hide(); });
 
-    setTimeout(function () {
-      // si la persona ya está viendo la tienda, el aviso sobra
-      var shop = $("#shop");
-      if (shop && shop.getBoundingClientRect().top < window.innerHeight * 0.6) return;
-      try { sessionStorage.setItem(SEEN, "1"); } catch (e) {}
+    var target = $("#product-" + p.id);
+    function inView() {
+      if (!target) return false;
+      var r = target.getBoundingClientRect();
+      return r.bottom > window.innerHeight * 0.15 && r.top < window.innerHeight * 0.85;
+    }
+    function show() {
+      if (!host.hidden) return;
+      try { localStorage.setItem(SEEN, String(Date.now())); } catch (e) {}
       host.hidden = false;
       void host.offsetWidth;
       host.classList.add("is-in");
@@ -979,7 +993,18 @@
         window.Sfx.playSoon("notify", cfg.duration, function () { return host.classList.contains("is-in"); });
       }
       run();
-    }, reduceMotion ? 0 : (mobile ? (cfg.delayMobile || cfg.delay) : cfg.delay));
+    }
+    function tryShow() {
+      if (!inView()) { show(); return; }
+      // la prenda ya se está viendo: el aviso sale cuando deje de verse
+      var wait = function () {
+        if (inView()) return;
+        window.removeEventListener("scroll", wait);
+        setTimeout(function () { if (!inView()) show(); else window.addEventListener("scroll", wait, { passive: true }); }, 900);
+      };
+      window.addEventListener("scroll", wait, { passive: true });
+    }
+    setTimeout(tryShow, reduceMotion ? 300 : (mobile ? (cfg.delayMobile || cfg.delay) : cfg.delay));
   }
 
   /* ---------- Drops (propuesta B1 «Capítulos») ----------
