@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Para el dominio definitivo (nassville.com). El carrito queda fuera a propósito. -->
+<!-- Para el dominio definitivo (nassville.store). El carrito queda fuera a propósito. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://nassville.com/</loc><lastmod>2026-11-02</lastmod></url>
-  <url><loc>https://nassville.com/terminos.html</loc><lastmod>2026-11-02</lastmod></url>
-  <url><loc>https://nassville.com/privacidad.html</loc><lastmod>2026-11-02</lastmod></url>
-  <url><loc>https://nassville.com/cookies.html</loc><lastmod>2026-11-02</lastmod></url>
+  <url><loc>https://nassville.store/</loc><lastmod>2026-11-02</lastmod></url>
+  <url><loc>https://nassville.store/ayuda.html</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://nassville.store/terminos.html</loc><lastmod>2026-11-02</lastmod></url>
+  <url><loc>https://nassville.store/privacidad.html</loc><lastmod>2026-11-02</lastmod></url>
+  <url><loc>https://nassville.store/cookies.html</loc><lastmod>2026-11-02</lastmod></url>
 </urlset>

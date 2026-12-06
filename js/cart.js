@@ -30,7 +30,22 @@
     (children || []).forEach(function (c) { if (c) node.appendChild(c); });
     return node;
   }
-  var euro = function (n) { return n.toLocaleString("es-ES") + " €"; };
+  var euro = function (n) { return n.toLocaleString("es-ES", n % 1 ? { minimumFractionDigits: 2, maximumFractionDigits: 2 } : {}) + " €"; };
+
+  // Envío con las tarifas confirmadas por el cliente (js/data.js, NASS.store.shipping).
+  // Canarias, Ceuta y Melilla aún no tienen condiciones: se muestran «a confirmar».
+  function shippingFor(amount) {
+    var S = window.NASS.store && window.NASS.store.shipping;
+    if (!S) return null;
+    var sel = document.getElementById("co-country");
+    var opt = sel && sel.options[sel.selectedIndex];
+    var zone = opt && opt.dataset.zone ? opt.dataset.zone : "es";
+    var cp = (document.getElementById("co-zip") || {}).value || "";
+    if (zone === "es" && /^(35|38|51|52)/.test(cp.trim())) return { pending: true };
+    if (amount > S.freeFrom) return { free: true, price: 0 };
+    var z = S.zones.filter(function (x) { return x.id === zone; })[0];
+    return z ? { price: z.price, name: z.name, carrier: z.carrier } : null;
+  }
   var photo = function (src) { return IMG + src.replace(/\.jpg$/, ".webp"); };
   var thumb = function (src) { return IMG + src.replace(/\.jpg$/, "-480.webp"); };
   var units = function (n) { return n + (n === 1 ? " prenda" : " prendas"); };
@@ -142,7 +157,7 @@
     var remove = el("button", { class: "fit__remove", type: "button", "aria-label": "Quitar " + label + " de la bolsa", html: ICON.close });
     remove.addEventListener("click", function () { removeLine(r, li); });
 
-    var media = el("a", { class: "fit__media", href: r.p ? "./#product-" + r.p.id : "./#tienda", tabindex: "-1", "aria-hidden": "true" }, [
+    var media = el("a", { class: "fit__media", href: r.p ? "producto.html?id=" + encodeURIComponent(r.p.id) : "./#shop", tabindex: "-1", "aria-hidden": "true" }, [
       r.c ? el("img", { src: i < 4 ? photo(r.c.images[0]) : null, "data-src": i < 4 ? null : photo(r.c.images[0]), alt: "", decoding: "async" }) : null,
       r.gone ? el("span", { class: "sold-stamp", text: "Agotado" }) : null
     ]);
@@ -399,7 +414,14 @@
       ]));
     });
     var total = subtotal(mk);
+    var ship = shippingFor(total);
+    var shipText = !ship ? "—" : ship.pending ? "A confirmar" : ship.free ? "Gratis" : euro(ship.price);
     $("[data-receipt-subtotal]").textContent = euro(total);
+    $("[data-receipt-ship]").textContent = shipText;
+    $("[data-receipt-note]").textContent = ship && ship.pending
+      ? "IVA incluido. Los envíos a Canarias, Ceuta y Melilla se confirman por email antes de cobrar nada."
+      : "IVA incluido. " + (ship && ship.carrier ? "Envío con " + ship.carrier + ". " : "") + "Gratis en pedidos de más de 65 €.";
+    if (ship && !ship.pending) total += ship.price;
     $("[data-receipt-total]").textContent = euro(total);
     // mientras no haya pasarela, el propio botón dice que no se cobra nada
     payBtn.innerHTML = "";
@@ -407,6 +429,11 @@
     if (!window.NassCheckout.isLive()) payBtn.appendChild(el("small", { text: "Pagos aún no activos: no se cobra nada" }));
     result.hidden = true;
   }
+  // el envío cambia con el país y con el código postal (Canarias, Ceuta, Melilla)
+  ["co-country", "co-zip"].forEach(function (id) {
+    var f = document.getElementById(id);
+    if (f) f.addEventListener(id === "co-zip" ? "input" : "change", fillReceipt);
+  });
 
   /* ---------- Formulario de envío ---------- */
   var form = $("[data-checkout-form]");
